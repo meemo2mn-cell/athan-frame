@@ -25,7 +25,11 @@ body.dim{filter:brightness(.38)}
 .corner.tl{top:0;left:0}.corner.tr{top:0;right:0;transform:scaleX(-1)}.corner.bl{bottom:0;left:0;transform:scaleY(-1)}.corner.br{bottom:0;right:0;transform:scale(-1)}
 .wrap{position:relative;height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:clamp(8px,1.6vmin,18px);padding:clamp(10px,2vmin,26px) clamp(14px,3vmin,40px)}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+.msel{position:relative}
+.msel::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+#masjidSel{appearance:none;-webkit-appearance:none;font:600 clamp(17px,2.4vmin,24px) "Reem Kufi",sans-serif;color:var(--ink);background:var(--row);border:1px solid rgba(217,196,143,.45);border-radius:12px;min-height:48px;padding:0 48px 0 18px;cursor:pointer;max-width:100%}
+#masjidSel option{background:#0a2e24;color:var(--ink);font-family:"Hanken Grotesk",sans-serif}
+#masjidSel:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .chip{font:600 clamp(13px,1.7vmin,17px) "Hanken Grotesk",sans-serif;color:var(--mute);background:var(--row);border:1px solid rgba(244,239,227,.14);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--tile);color:#06231c;border-color:var(--tile)}
 .chip:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -120,7 +124,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
  <svg class="corner br" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 4h30M4 4v30M10 10l12 0 0 12-12 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4l6 6-6 6-6-6z" fill="currentColor"/></svg>
  <div class="wrap">
   <header>
-   <div class="chips" id="chips" role="group" aria-label="Masjid"></div>
+   <div class="msel"><select id="masjidSel" aria-label="Masjid"></select></div>
    <div class="dates"><b id="greg">&nbsp;</b><span id="hijri">&nbsp;</span></div>
   </header>
   <main>
@@ -218,8 +222,8 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
 <script>
 {
 const MASJIDS=[
- {id:'oppc',name:'Orland Park Prayer Center',short:'Orland Park PC',lat:41.5960,lng:-87.8770},
- {id:'pic',name:'Palos Islamic Center',short:'Palos IC',lat:41.6720,lng:-87.8170},
+ {id:'oppc',name:'Orland Park Prayer Center',short:'Orland Park Prayer Center',lat:41.5960,lng:-87.8770},
+ {id:'pic',name:'Palos Islamic Center',short:'Palos Islamic Center',lat:41.6720,lng:-87.8170},
  {id:'mf',name:'Mosque Foundation',short:'Mosque Foundation',lat:41.7206,lng:-87.8030},
  {id:'mecca',name:'The Mecca Center',short:'Mecca Center',lat:41.7300,lng:-87.9440}];
 const PRAYERS=[['fajr','Fajr','الفجر'],['sunrise','Sunrise','الشروق'],['dhuhr','Dhuhr','الظهر'],['asr','Asr','العصر'],['maghrib','Maghrib','المغرب'],['isha','Isha','العشاء']];
@@ -278,8 +282,9 @@ function health(m){
 }
 
 function renderChips(){
- const c=$('chips');c.textContent='';
- for(const m of MASJIDS){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=m.short;b.setAttribute('aria-pressed',String(m.id===sel));b.addEventListener('click',()=>{sel=m.id;store.set('sel',sel);renderChips();tick(true)});c.appendChild(b)}
+ const c=$('masjidSel');if(!MASJIDS.some(m=>m.id===sel))sel='oppc';c.textContent='';
+ for(const m of MASJIDS){const o=document.createElement('option');o.value=m.id;o.textContent=m.name;c.appendChild(o)}
+ c.value=sel;
 }
 function renderStatus(){
  const s=$('status');s.textContent='';
@@ -324,9 +329,17 @@ function tick(force){
  if(!nxt){const tm=new Date(t);tm.setDate(tm.getDate()+1);const f=day(m,tm).times;nxt='fajr';nxtTime=f.fajr.a;nxtIq=f.fajr.i;nxtName='Fajr'}
  const friday=t.getDay()===5;if(friday&&nxt==='dhuhr'&&data[m.id]&&Array.isArray(data[m.id].jumuah))nxtName='Jumuah';
  // iqamah countdown for the current prayer if still pending
+ const jl=(friday&&data[m.id]&&Array.isArray(data[m.id].jumuah)?data[m.id].jumuah:[]).map(x=>at(t,x)).filter(Boolean);
+ const jNext=jl.find(x=>x>t);
+ if(friday&&jl.length&&nxt==='dhuhr'){nxtIq=jl[0]}
+ if(friday&&jl.length&&cur==='dhuhr'){
+  if(jNext){$('nextLabel').textContent='Jumuah in';$('nextCount').textContent=dur(jNext-t);$('nextIq').textContent='Jumuah '+jl.map(fmt).join(' · ')}
+  else{$('nextLabel').textContent=nxtName+' in';$('nextCount').textContent=dur(nxtTime-t);$('nextIq').textContent='Athan '+fmt(nxtTime)+(nxtIq?(nxtName==='Jumuah'?' · Jumuah '+jl.map(fmt).join(' · '):' · Iqamah '+fmt(nxtIq)):'')}
+ } else {
  const ci=cur&&today[cur].i;
  if(ci&&ci>t&&ci-today[cur].a<90*60e3){$('nextLabel').textContent=FIVE.find(p=>p[0]===cur)[1]+' iqamah in';$('nextCount').textContent=dur(ci-t);$('nextIq').textContent='Iqamah '+fmt(ci)}
- else{$('nextLabel').textContent=nxtName+' in';$('nextCount').textContent=dur(nxtTime-t);$('nextIq').textContent='Athan '+fmt(nxtTime)+(nxtIq?' · Iqamah '+fmt(nxtIq):'')}
+ else{$('nextLabel').textContent=nxtName+' in';$('nextCount').textContent=dur(nxtTime-t);$('nextIq').textContent='Athan '+fmt(nxtTime)+(nxtIq?(nxtName==='Jumuah'?' · Jumuah '+jl.map(fmt).join(' · '):' · Iqamah '+fmt(nxtIq)):'')}
+ }
  renderBoard(t,cur,nxt);
  // athan trigger: within 60 s after athan time
  for(const [k] of FIVE){const a=today[k].a;const id=sel+dkey(t)+k;if(a&&t>=a&&t-a<60e3&&!played.has(id)){played.add(id);playAthan(k)}}
@@ -480,7 +493,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // reload once a day at 3:10 AM to pick up page updates (skipped while audio plays)
 setInterval(()=>{const t=new Date();if(t.getHours()===3&&t.getMinutes()===10&&!audioPlaying&&qa.paused)location.reload()},60e3);
 
-renderChips();sync();loadAudio();initQ();showDhikr();setInterval(showDhikr,60000);
+renderChips();$('masjidSel').addEventListener('change',()=>{sel=$('masjidSel').value;store.set('sel',sel);tick(true)});sync();loadAudio();initQ();showDhikr();setInterval(showDhikr,60000);
 tick(true);
 setInterval(()=>tick(false),1000);
 loadTimes();setInterval(loadTimes,15*60e3);
