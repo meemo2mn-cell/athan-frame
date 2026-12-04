@@ -82,6 +82,9 @@ footer{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-be
 .qpop p{margin:0;color:var(--mute);font-size:14px}
 .qhead{display:flex;justify-content:space-between;align-items:center}
 #quranBtn[aria-expanded=true]{background:var(--tile);color:#06231c}
+.vol{display:grid;grid-template-columns:auto 1fr 3.2em;align-items:center;gap:12px;font-size:14px}
+.vol input[type=range]{width:100%;height:44px;accent-color:var(--tile);cursor:pointer;margin:0}
+.vol output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
 .filel{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .qlist{display:grid;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
 .qlist div{display:flex;align-items:center;gap:6px;background:var(--row);border-radius:8px;padding:4px 4px 4px 10px;font-size:14px}
@@ -173,6 +176,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
 
 <div class="qpop" id="qpop" hidden role="dialog" aria-label="Quran player">
  <div class="qhead"><h2>Quran</h2><button class="btn" id="qClose" type="button">Close</button></div>
+ <div class="vol"><label for="qVol">Volume</label><input type="range" id="qVol" min="0" max="100" step="1"><output id="qVolOut"></output></div>
   <div class="sched">
    <label for="recSel">Reciter</label><select id="recSel"></select>
    <label for="surSel">Surah</label><select id="surSel"></select>
@@ -193,10 +197,11 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
    <label for="athSel">Athan</label><div class="btns"><select id="athSel"></select><button class="btn" id="playNow" type="button">Play</button><button class="btn" id="stopNow" type="button">Stop</button></div>
    <label for="fajSel">Fajr</label><div class="btns"><select id="fajSel"></select><button class="btn" id="playFajr" type="button">Play</button></div>
   </div>
+  <div class="vol" style="margin-top:10px"><label for="aVol">Athan volume</label><input type="range" id="aVol" min="0" max="100" step="1"><output id="aVolOut"></output></div>
+  <div class="btns" style="margin-top:8px"><button class="btn" id="muteBtn" type="button">Athan on</button></div>
   <p id="audioState" style="margin-top:8px"></p>
   <p style="margin-top:10px">Optional: use your own recording instead.</p>
   <div class="btns" style="margin-top:6px"><label class="filel">Own athan <input type="file" id="audioFile" accept="audio/*"></label><label class="filel">Own Fajr athan <input type="file" id="fajrFile" accept="audio/*"></label></div>
-  <div class="btns" style="margin-top:8px"><button class="btn" id="muteBtn" type="button">Athan on</button></div>
  </div>
  <div id="quranSec">
   <h3>Quran &amp; athkar schedule</h3>
@@ -420,6 +425,12 @@ const qa=new Audio();qa.preload='none';
 let cur=null,qNote='',stopAt=0,retried=false;
 const qFired=new Set();
 function fill(sel,opts,cur){sel.textContent='';for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)}if(opts.some(o=>o[0]===cur))sel.value=cur}
+function initVol(){
+ const setup=(id,out,key,def,el)=>{const r=$(id);const v=+(store.get(key)??def);r.value=String(isNaN(v)?def:v);
+  const apply=()=>{const n=+r.value;el.volume=Math.max(0,Math.min(1,n/100));$(out).textContent=n+'%'};apply();
+  r.addEventListener('input',apply);r.addEventListener('change',()=>store.set(key,r.value))};
+ setup('qVol','qVolOut','qvol',80,qa);setup('aVol','aVolOut','avol',100,au);
+}
 function initQ(){
  fill($('recSel'),RECITERS.map(r=>[r[0],r[1]]),store.get('rec')||'afs');
  fill($('surSel'),SURAHS.map((n,i)=>[String(i+1),(i+1)+'. '+n]),store.get('sur')||'1');
@@ -488,7 +499,7 @@ $('stopNow').addEventListener('click',()=>{au.pause()});
 
 // ---------- controls ----------
 function sync(){
- $('muteBtn').textContent=muted?'Athan muted':'Athan on';$('muteBtn').classList.toggle('on',!muted);
+ $('muteBtn').textContent=muted?'Athan muted (tap to turn on)':'Athan on (tap to mute)';$('muteBtn').classList.toggle('on',!muted);
  $('dimBtn').textContent=dimOn?'Night dimming on':'Night dimming off';$('dimBtn').classList.toggle('on',dimOn);
  $('frameBtn').textContent=frameOn?'Frame on':'Frame off';$('frameBtn').classList.toggle('on',frameOn);$('frame').classList.toggle('on',frameOn);
 }
@@ -527,7 +538,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // reload once a day at 3:10 AM to pick up page updates (skipped while audio plays)
 setInterval(()=>{const t=new Date();if(t.getHours()===3&&t.getMinutes()===10&&!audioPlaying&&qa.paused)location.reload()},60e3);
 
-renderChips();$('masjidSel').addEventListener('change',()=>{sel=$('masjidSel').value;store.set('sel',sel);tick(true)});sync();loadAudio();initQ();renderNow();showDhikr();setInterval(showDhikr,60000);
+renderChips();$('masjidSel').addEventListener('change',()=>{sel=$('masjidSel').value;store.set('sel',sel);tick(true)});sync();loadAudio();initQ();initVol();renderNow();showDhikr();setInterval(showDhikr,60000);
 tick(true);
 setInterval(()=>tick(false),1000);
 loadTimes();setInterval(loadTimes,15*60e3);
