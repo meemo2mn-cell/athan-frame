@@ -258,6 +258,10 @@ function day(m,d){
   for(const [k] of PRAYERS){const v=row[k];const a=at(d,Array.isArray(v)?v[0]:v);const i=Array.isArray(v)?at(d,v[1]):null;if(!a)good=false;o[k]={a,i}}
   if(good)return {times:o,fromMasjid:true};
  }
+ for(let back=1;back<=2&&doc&&doc.days;back++){const pd=new Date(d);pd.setDate(pd.getDate()-back);const pr=doc.days[dkey(pd)];
+  if(pr&&typeof pr==='object'){const o={};let good=true;for(const [k] of PRAYERS){const v=pr[k];const a=at(d,Array.isArray(v)?v[0]:v);const i=Array.isArray(v)?at(d,v[1]):null;if(!a)good=false;o[k]={a,i}}
+   if(good){if(pd.getDay()===5&&d.getDay()!==5){let ok=false;const p2=new Date(pd);p2.setDate(p2.getDate()-1);const r2=doc.days[dkey(p2)];if(r2&&Array.isArray(r2.dhuhr)){const i2=at(d,r2.dhuhr[1]);if(i2){o.dhuhr.i=i2;ok=true}}if(!ok)o.dhuhr.i=null}
+    return {times:o,fromMasjid:'prev'}}}}
  const c=calc(m,d);return {times:c,fromMasjid:false};
 }
 function health(m){
@@ -305,7 +309,7 @@ function renderBoard(d,cur,nxt){
   r.append(n,a,q);b.appendChild(r);
  }
  if(jum.length&&!friday){const r=document.createElement('div');r.className='row minor';const n=document.createElement('div');n.className='n';n.textContent='Jumuah';const i=document.createElement('i');i.textContent='الجمعة';n.appendChild(i);const a=document.createElement('div');const q=document.createElement('div');q.className='t iqt';q.textContent=jum.map(x=>fmt(at(d,x))).join(' · ');r.append(n,a,q);b.appendChild(r)}
- $('src').textContent=fromMasjid?m.name+' schedule':'Calculated times (ISNA, Hanafi Asr) — iqamah not available';
+ $('src').textContent=fromMasjid==='prev'?m.name+" · today's times not posted yet, showing the last posted schedule":fromMasjid?m.name+' schedule':'Calculated times (ISNA, Hanafi Asr) — iqamah not available';
 }
 
 function tick(force){
