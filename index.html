@@ -360,10 +360,27 @@ function tick(force){
 // ---------- audio ----------
 const au=new Audio();au.preload='auto';let audioPlaying=false,unlocked=false;
 au.addEventListener('playing',()=>{audioPlaying=true});au.addEventListener('ended',()=>{audioPlaying=false});au.addEventListener('pause',()=>{audioPlaying=false});
-const ATHANS=[1,2,3,4,5].map(i=>['web'+i,'Athan '+i,'https://www.islamcan.com/audio/adhan/azan'+i+'.mp3']);
+const AB='https://cdn.jsdelivr.net/gh/abodehq/Athan-MP3@master/Sounds/';
+const ATHANS=[
+ ['makkah','Makkah (Masjid al-Haram) · lower quality','Athan Makkah'],
+ ['majed','Majed Al-Hamathani','Athan Majed Al-hamathani'],
+ ['alafasy','Mishary Alafasy','Athan Mishary Alafasi'],
+ ['qatami','Nasser Al-Qatami','Athan Nasser Alqatami'],
+ ['zahrani','Mansour Al-Zahrani','Athan Mansoor Az-Zahrani'],
+ ['arkani','Ibrahim Al-Arkani','Athan Ibrahim Al-Arkani'],
+ ['malki','Hamdan Al-Malki','Athan Hamdan Almalki'],
+ ['daghriri','Hamad Al-Daghriri','Athan Hamad Deghreri'],
+ ['khatba','Suhaib Khatba','Athan Suhaib Khatba'],
+ ['basit','Abdul Basit Abdul Samad (Egypt) · lower quality','Athan Abed Albase6'],
+ ['minshawi','Mohamed Siddiq Al-Minshawi (Egypt) · lower quality','Athan Mohammad Almenshawy'],
+ ['refaat','Muhammad Refaat (Egypt) · lower quality','Athan Mohammad Ref3at'],
+ ['naina','Ahmed Naina (Egypt) · lower quality','Athan Ahmad Nuyne3'],
+ ['fajr_chebae','Fajr athan · Malek Chebae','Athan Al-fajer - Malek chebae']
+].map(([id,n,f])=>[id,n,AB+encodeURIComponent(f)+'.mp3']);
+const DEF_ATH='alafasy';
 let fileAth='',fileFaj='';
-function athanUrl(k){let v=k==='fajr'?(store.get('faj')||'same'):(store.get('ath')||'web1');if(v==='same')v=store.get('ath')||'web1';
- if(v==='file'&&fileAth)return fileAth;if(v==='ffile'&&fileFaj)return fileFaj;const a=ATHANS.find(x=>x[0]===v);return a?a[2]:ATHANS[0][2]}
+function athanUrl(k){let v=k==='fajr'?(store.get('faj')||'same'):(store.get('ath')||DEF_ATH);if(v==='same')v=store.get('ath')||DEF_ATH;
+ if(v==='file'&&fileAth)return fileAth;if(v==='ffile'&&fileFaj)return fileFaj;const a=ATHANS.find(x=>x[0]===v)||ATHANS.find(x=>x[0]===DEF_ATH);return a[2]}
 function playAthan(k){if(muted)return;if(!qa.paused){qPause('Paused for the athan')}au.src=athanUrl(k);au.currentTime=0;au.play().catch(()=>{$('audioState').textContent='The athan could not play. Tap "Start display" again, and check the internet connection.'})}
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('athanframe',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbPut(k,v){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('f','readwrite');tx.objectStore('f').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
@@ -371,9 +388,10 @@ async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{cons
 function fillAthanSelects(){
  const mk=(sel,opts,cur)=>{sel.textContent='';for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)}sel.value=opts.some(o=>o[0]===cur)?cur:opts[0][0]};
  const base=ATHANS.map(a=>[a[0],a[1]]);
- mk($('athSel'),fileAth?[...base,['file','My own athan file']]:base,store.get('ath')||'web1');
+ {const ids=ATHANS.map(x=>x[0]);const a=store.get('ath');if(a&&!ids.includes(a)&&a!=='file')store.set('ath',DEF_ATH);const f=store.get('faj');if(f&&!ids.includes(f)&&!['same','file','ffile'].includes(f))store.set('faj','same')}
+ mk($('athSel'),fileAth?[...base,['file','My own athan file']]:base,store.get('ath')||DEF_ATH);
  mk($('fajSel'),[['same','Same as athan'],...base,...(fileAth?[['file','My own athan file']]:[]),...(fileFaj?[['ffile','My own Fajr file']]:[])],store.get('faj')||'same');
- $('audioState').textContent='Athan plays from the internet unless you pick your own file.';
+ $('audioState').textContent='Athan streams from the internet unless you pick your own file. Recordings marked lower quality are older, smaller files.';
 }
 async function loadAudio(){
  try{const r=await idbGet('athan');if(r&&r.blob)fileAth=URL.createObjectURL(r.blob)}catch(e){}
