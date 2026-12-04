@@ -49,6 +49,7 @@ main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp
 .row .n i{display:block;font:400 clamp(14px,2.1vmin,22px)/1.2 Amiri,serif;font-style:normal;color:var(--mute)}
 .row .t{font:500 clamp(18px,3.2vmin,36px) "Reem Kufi",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .row .t.iqt{color:var(--gold)}
+.row .t.multi{white-space:normal;font-size:clamp(14px,2.2vmin,24px);line-height:1.2}
 .row.minor{opacity:.75}.row.minor .n,.row.minor .t{font-size:clamp(15px,2.4vmin,26px)}
 .row.now{border-color:var(--tile);background:rgba(69,196,182,.16)}
 .row.next{border-color:rgba(217,196,143,.55)}
@@ -290,7 +291,7 @@ function renderBoard(d,cur,nxt){
   const r=document.createElement('div');r.className='row'+(k==='sunrise'?' minor':'')+(k===cur?' now':'')+(k===nxt?' next':'');
   const n=document.createElement('div');n.className='n';const isJ=friday&&k==='dhuhr'&&jum.length;n.textContent=isJ?'Jumuah':en;const i=document.createElement('i');i.textContent=isJ?'الجمعة':ar;n.appendChild(i);
   const a=document.createElement('div');a.className='t';a.textContent=fmt(times[k].a);
-  const q=document.createElement('div');q.className='t iqt';q.textContent=k==='sunrise'?'':isJ?jum.map(x=>fmt(at(d,x))).join(' · '):(times[k].i?fmt(times[k].i):'—');
+  const q=document.createElement('div');q.className='t iqt'+(isJ?' multi':'');q.textContent=k==='sunrise'?'':isJ?jum.map(x=>fmt(at(d,x))).join(' · '):(times[k].i?fmt(times[k].i):'—');
   r.append(n,a,q);b.appendChild(r);
  }
  if(jum.length&&!friday){const r=document.createElement('div');r.className='row minor';const n=document.createElement('div');n.className='n';n.textContent='Jumuah';const i=document.createElement('i');i.textContent='الجمعة';n.appendChild(i);const a=document.createElement('div');const q=document.createElement('div');q.className='t iqt';q.textContent=jum.map(x=>fmt(at(d,x))).join(' · ');r.append(n,a,q);b.appendChild(r)}
