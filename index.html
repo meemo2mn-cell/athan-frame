@@ -113,6 +113,13 @@ footer{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-be
 .overlay{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,25,19,.92);z-index:5;text-align:center;padding:24px}
 .overlay[hidden]{display:none}
 .big{font:600 22px "Reem Kufi",sans-serif;background:var(--tile);color:var(--onTile);border:0;border-radius:999px;min-height:60px;padding:0 34px;cursor:pointer}
+.hcard{margin:clamp(12px,2.4vmin,26px) auto 0;max-width:min(560px,92%);text-align:center;background:var(--row);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:14px;padding:12px 18px}
+.hcard[hidden]{display:none}
+.hcard .lab{font:600 12px "Hanken Grotesk";color:var(--gold);margin-bottom:6px}
+.hcard .ar{font:400 clamp(17px,2.5vmin,25px)/1.6 Amiri,serif;direction:rtl}
+.hcard .en{font-size:clamp(13px,1.7vmin,16px);color:var(--mute);margin-top:6px;line-height:1.45}
+.hcard .ref{font-size:12px;color:var(--gold);margin-top:6px}
+@media (max-height:620px){.hcard .ar{display:none}}
 .panel{position:fixed;inset:auto 0 0 auto;top:0;width:min(440px,100%);background:var(--panel);border-left:1px solid rgba(var(--lineRGB),.15);z-index:6;overflow:auto;padding:22px;display:grid;gap:18px;align-content:start}
 .panel[hidden]{display:none}
 .panel h2{font:600 24px "Reem Kufi",sans-serif;margin:0}
@@ -158,6 +165,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
     <div>
      <div class="clock" id="clock">--:--</div>
      <div class="next" id="next"><span id="nextLabel">Loading prayer times…</span><strong id="nextCount">&nbsp;</strong><span class="iq" id="nextIq"></span></div>
+     <div class="hcard" id="hcard"><div class="lab">Hadith of the day</div><div class="ar" id="hAr"></div><div class="en" id="hEn"></div><div class="ref" id="hRef"></div></div>
     </div>
    </div>
    <section>
@@ -228,7 +236,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
   <div class="sched"><label for="skinSel">Colors</label><select id="skinSel">
    <option value="auto">Automatic by prayer times</option><option value="green">Masjid Green</option><option value="night">Night Blue</option><option value="marble">Marble &amp; Gold</option><option value="terra">Andalusian Terracotta</option></select></div>
   <p id="skinNote" style="margin:8px 0 10px">Automatic: Marble &amp; Gold after morning athkar, Masjid Green after Dhuhr athan, Andalusian Terracotta after Asr athan, Night Blue after evening athkar.</p>
-  <div class="btns"><button class="btn" id="frameBtn" type="button">Frame on</button><button class="btn" id="dimBtn" type="button">Night dimming on</button><button class="btn" id="fsBtn" type="button">Full screen</button></div>
+  <div class="btns"><button class="btn" id="frameBtn" type="button">Frame on</button><button class="btn" id="dimBtn" type="button">Night dimming on</button><button class="btn" id="hadBtn" type="button">Hadith on</button><button class="btn" id="fsBtn" type="button">Full screen</button></div>
  </div>
  <div>
   <h3>Test mode</h3>
@@ -359,6 +367,14 @@ function applySkin(t,td){
  if(k!==lastSkin){lastSkin=k;if(k==='green')delete document.documentElement.dataset.skin;else document.documentElement.dataset.skin=k}
  if(!$('panel').hidden)$('skinNote').textContent=(pick==='auto'?'Now showing '+SKIN_NAMES[k]+'. ':'')+'Automatic: Marble & Gold after morning athkar, Masjid Green after Dhuhr athan, Andalusian Terracotta after Asr athan, Night Blue after evening athkar.';
 }
+const HADITH=[["إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", "Actions are only by intentions, and every person will have only what they intended.", "Sahih al-Bukhari 1 · Sahih Muslim 1907"], ["لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ", "The strong person is not the one who overpowers others; the strong one controls himself when angry.", "Sahih al-Bukhari 6114 · Sahih Muslim 2609"], ["لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "None of you truly believes until he loves for his brother what he loves for himself.", "Sahih al-Bukhari 13 · Sahih Muslim 45"], ["مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ", "Whoever believes in Allah and the Last Day, let him speak good or remain silent.", "Sahih al-Bukhari 6018 · Sahih Muslim 47"], ["الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ", "The Muslim is the one from whose tongue and hand the Muslims are safe.", "Sahih al-Bukhari 10 · Sahih Muslim 40"], ["خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", "The best of you are those who learn the Quran and teach it.", "Sahih al-Bukhari 5027"], ["كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", "Two phrases are light on the tongue, heavy on the scale, and beloved to the Most Merciful: SubhanAllahi wa bihamdihi, SubhanAllahil-Azim.", "Sahih al-Bukhari 6682 · Sahih Muslim 2694"], ["أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ", "The deeds most beloved to Allah are the most consistent, even if small.", "Sahih al-Bukhari 6464 · Sahih Muslim 783"], ["كُلُّ مَعْرُوفٍ صَدَقَةٌ", "Every act of kindness is charity.", "Sahih al-Bukhari 6021 · Sahih Muslim 1005"], ["إِنَّ اللَّهَ لاَ يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ، وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ", "Allah does not look at your appearance or your wealth, but He looks at your hearts and your deeds.", "Sahih Muslim 2564"], ["يَسِّرُوا وَلاَ تُعَسِّرُوا، وَبَشِّرُوا وَلاَ تُنَفِّرُوا", "Make things easy and do not make them difficult; give good news and do not drive people away.", "Sahih al-Bukhari 69 · Sahih Muslim 1734"], ["الطُّهُورُ شَطْرُ الإِيمَانِ", "Purity is half of faith.", "Sahih Muslim 223"], ["الدِّينُ النَّصِيحَةُ", "The religion is sincerity.", "Sahih Muslim 55"], ["وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ", "Allah helps His servant as long as the servant helps his brother.", "Sahih Muslim 2699"], ["مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ", "Whoever takes a path seeking knowledge, Allah makes easy for him a path to Paradise.", "Sahih Muslim 2699"], ["مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ", "Charity never decreases wealth.", "Sahih Muslim 2588"], ["لَيْسَ الْغِنَى عَنْ كَثْرَةِ الْعَرَضِ، وَلَكِنَّ الْغِنَى غِنَى النَّفْسِ", "Richness is not having many belongings; true richness is contentment of the soul.", "Sahih al-Bukhari 6446 · Sahih Muslim 1051"], ["لاَ تَغْضَبْ", "Do not become angry.", "Sahih al-Bukhari 6116"], ["مَنْ لاَ يَرْحَمُ لاَ يُرْحَمُ", "Whoever does not show mercy will not be shown mercy.", "Sahih al-Bukhari 5997 · Sahih Muslim 2318"], ["مَثَلُ الْمُؤْمِنِينَ فِي تَوَادِّهِمْ وَتَرَاحُمِهِمْ وَتَعَاطُفِهِمْ مَثَلُ الْجَسَدِ، إِذَا اشْتَكَى مِنْهُ عُضْوٌ تَدَاعَى لَهُ سَائِرُ الْجَسَدِ بِالسَّهَرِ وَالْحُمَّى", "The believers in their love, mercy and compassion are like one body: when one part hurts, the whole body responds with sleeplessness and fever.", "Sahih Muslim 2586"], ["مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", "Whoever fasts Ramadan with faith and hoping for reward, his past sins are forgiven.", "Sahih al-Bukhari 38 · Sahih Muslim 760"], ["كُنْ فِي الدُّنْيَا كَأَنَّكَ غَرِيبٌ أَوْ عَابِرُ سَبِيلٍ", "Be in this world as if you were a stranger or a traveler passing through.", "Sahih al-Bukhari 6416"], ["الْيَدُ الْعُلْيَا خَيْرٌ مِنَ الْيَدِ السُّفْلَى", "The upper hand (the giver) is better than the lower hand (the receiver).", "Sahih al-Bukhari 1429 · Sahih Muslim 1033"], ["إِنَّ اللَّهَ جَمِيلٌ يُحِبُّ الْجَمَالَ", "Allah is beautiful and loves beauty.", "Sahih Muslim 91"], ["عَجَبًا لأَمْرِ الْمُؤْمِنِ، إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ", "How wonderful is the affair of the believer; all of his affairs are good for him.", "Sahih Muslim 2999"], ["إِنَّ الرِّفْقَ لاَ يَكُونُ فِي شَيْءٍ إِلاَّ زَانَهُ، وَلاَ يُنْزَعُ مِنْ شَيْءٍ إِلاَّ شَانَهُ", "Gentleness is not found in anything except that it beautifies it, and it is not removed from anything except that it spoils it.", "Sahih Muslim 2594"], ["مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ", "Whoever guides someone to good will have a reward like the one who does it.", "Sahih Muslim 1893"], ["إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ", "Truthfulness leads to righteousness, and righteousness leads to Paradise.", "Sahih al-Bukhari 6094 · Sahih Muslim 2607"], ["تُطْعِمُ الطَّعَامَ، وَتَقْرَأُ السَّلاَمَ عَلَى مَنْ عَرَفْتَ وَمَنْ لَمْ تَعْرِفْ", "(The best Islam is that) you feed others and greet with salam those you know and those you do not know.", "Sahih al-Bukhari 12 · Sahih Muslim 39"], ["إِنَّ رَحْمَتِي سَبَقَتْ غَضَبِي", "(Allah says:) My mercy has prevailed over My anger.", "Sahih al-Bukhari 7553 · Sahih Muslim 2751"], ["لاَ تَحْقِرَنَّ مِنَ الْمَعْرُوفِ شَيْئًا، وَلَوْ أَنْ تَلْقَى أَخَاكَ بِوَجْهٍ طَلْقٍ", "Do not belittle any good deed, even meeting your brother with a cheerful face.", "Sahih Muslim 2626"]];
+let hadOn=store.get('hadith')!=='0',hadDay='';
+function renderHadith(t){
+ $('hcard').hidden=!hadOn;if(!hadOn)return;
+ const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()),k=d.toDateString();if(k===hadDay)return;hadDay=k;
+ const n=Math.round(d/864e5),h=HADITH[((n%HADITH.length)+HADITH.length)%HADITH.length];
+ $('hAr').textContent=h[0];$('hEn').textContent='\u201c'+h[1]+'\u201d';$('hRef').textContent=h[2];
+}
 function tick(force){
  if(force)lastBoardKey='';
  const t=now(), m=MASJIDS.find(x=>x.id===sel);
@@ -388,7 +404,7 @@ function tick(force){
  if(!qa.paused&&nxtTime&&nxtTime-t>0&&nxtTime-t<60e3){qPause('Paused for the athan')}
  qSchedule(t);
  // night dimming: after isha + 60 min until fajr - 30 min
- applySkin(t,today);
+ applySkin(t,today);renderHadith(t);
  const night=dimOn&&(t>new Date(+today.isha.a+3600e3)||t<new Date(+today.fajr.a-1800e3));
  document.body.classList.toggle('dim',night&&!audioPlaying);
  if(t.getSeconds()===0||force){renderBanner();if(!$('panel').hidden)renderStatus()}
@@ -534,10 +550,12 @@ $('stopNow').addEventListener('click',()=>{au.pause()});
 function sync(){
  $('muteBtn').textContent=muted?'Athan muted (tap to turn on)':'Athan on (tap to mute)';$('muteBtn').classList.toggle('on',!muted);
  $('dimBtn').textContent=dimOn?'Night dimming on':'Night dimming off';$('dimBtn').classList.toggle('on',dimOn);
+ $('hadBtn').textContent=hadOn?'Hadith on':'Hadith off';$('hadBtn').classList.toggle('on',hadOn);$('hcard').hidden=!hadOn;hadDay='';
  $('frameBtn').textContent=frameOn?'Frame on':'Frame off';$('frameBtn').classList.toggle('on',frameOn);$('frame').classList.toggle('on',frameOn);
 }
 $('muteBtn').addEventListener('click',()=>{muted=!muted;store.set('muted',muted?'1':'0');sync()});
 $('dimBtn').addEventListener('click',()=>{dimOn=!dimOn;store.set('dim',dimOn?'1':'0');sync()});
+$('hadBtn').addEventListener('click',()=>{hadOn=!hadOn;store.set('hadith',hadOn?'1':'0');sync();tick(true)});
 $('frameBtn').addEventListener('click',()=>{frameOn=!frameOn;store.set('frame',frameOn?'1':'0');sync()});
 function fullscreen(){const el=document.documentElement;try{const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 $('fsBtn').addEventListener('click',fullscreen);
@@ -571,7 +589,7 @@ try{const c=JSON.parse(store.get('times')||'null');if(c&&typeof c==='object'){da
 let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261204165657';
+const BUILD='20261204170252';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
