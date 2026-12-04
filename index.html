@@ -65,6 +65,11 @@ footer{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-be
 .qnow{display:flex;align-items:center;gap:8px;background:rgba(69,196,182,.14);border:1px solid rgba(69,196,182,.5);border-radius:999px;padding:4px 6px 4px 16px;font-size:clamp(14px,1.8vmin,18px);max-width:100%}
 .qnow[hidden]{display:none}
 .qnow{padding:6px 8px 6px 18px;gap:12px}
+.qnow .mvol{display:flex;align-items:center;gap:6px;color:var(--mute);padding-right:6px}
+.qnow .mvol svg{width:20px;height:20px;flex:none}
+.qnow .mvol input{width:clamp(80px,11vw,140px);height:40px;accent-color:var(--tile);cursor:pointer;margin:0}
+@media(max-width:760px){.qnow{flex-wrap:wrap;border-radius:18px}.qnow .mvol input{width:120px}}
+@media(max-width:900px){footer{flex-wrap:wrap!important}.dhikr{flex-basis:100%}.banner.show{flex-basis:100%}}
 .qnow .ctl{display:flex;align-items:center;gap:6px}
 .qnow button.ic{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(244,239,227,.08);color:var(--ink);border:1px solid rgba(244,239,227,.18)}
 .qnow button.ic.big{width:52px;height:52px;background:var(--tile);color:#06231c;border:0}
@@ -158,7 +163,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
   <footer>
    <div class="banner" id="banner" role="status"><span id="bannerText"></span><button id="bannerBtn" type="button">Details</button></div>
    <div class="dhikr" id="dhikr"></div>
-   <div class="qnow" id="qnow"><span id="qTitle"></span><div class="ctl"><button class="ic" id="qPrevBtn" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button><button class="ic big" id="qToggle" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button><button class="ic" id="qNextBtn" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg></button></div></div>
+   <div class="qnow" id="qnow"><span id="qTitle"></span><div class="ctl"><button class="ic" id="qPrevBtn" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button><button class="ic big" id="qToggle" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button><button class="ic" id="qNextBtn" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg></button></div><label class="mvol" title="Quran volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" id="qVol2" min="0" max="100" step="1" aria-label="Quran volume"></label></div>
    <div class="tools"><button class="qbtn" id="quranBtn" type="button">Quran</button><button class="gear" id="gear" type="button" aria-label="Settings">⚙</button></div>
   </footer>
  </div>
@@ -429,7 +434,8 @@ function initVol(){
  const setup=(id,out,key,def,el)=>{const r=$(id);const v=+(store.get(key)??def);r.value=String(isNaN(v)?def:v);
   const apply=()=>{const n=+r.value;el.volume=Math.max(0,Math.min(1,n/100));$(out).textContent=n+'%'};apply();
   r.addEventListener('input',apply);r.addEventListener('change',()=>store.set(key,r.value))};
- setup('qVol','qVolOut','qvol',80,qa);setup('aVol','aVolOut','avol',100,au);
+ setup('qVol','qVolOut','qvol',80,qa);
+ {const a=$('qVol'),b2=$('qVol2');b2.value=a.value;b2.addEventListener('input',()=>{a.value=b2.value;a.dispatchEvent(new Event('input'))});b2.addEventListener('change',()=>store.set('qvol',b2.value));a.addEventListener('input',()=>{b2.value=a.value})}setup('aVol','aVolOut','avol',100,au);
 }
 function initQ(){
  fill($('recSel'),RECITERS.map(r=>[r[0],r[1]]),store.get('rec')||'afs');
