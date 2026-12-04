@@ -64,6 +64,12 @@ footer{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-be
 .gear{background:none;border:1px solid rgba(244,239,227,.18);color:var(--mute);border-radius:999px;min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
 .qnow{display:flex;align-items:center;gap:8px;background:rgba(69,196,182,.14);border:1px solid rgba(69,196,182,.5);border-radius:999px;padding:4px 6px 4px 16px;font-size:clamp(14px,1.8vmin,18px);max-width:100%}
 .qnow[hidden]{display:none}
+.qnow{padding:6px 8px 6px 18px;gap:12px}
+.qnow .ctl{display:flex;align-items:center;gap:6px}
+.qnow button.ic{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(244,239,227,.08);color:var(--ink);border:1px solid rgba(244,239,227,.18)}
+.qnow button.ic.big{width:52px;height:52px;background:var(--tile);color:#06231c;border:0}
+.qnow button.ic svg{width:20px;height:20px}.qnow button.ic.big svg{width:24px;height:24px}
+.qnow.idle span{color:var(--mute)}
 .dhikr.hideq{display:none!important}
 .qnow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
 .qnow button,.qbtn{font:600 14px "Hanken Grotesk";background:var(--tile);color:#06231c;border:0;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
@@ -149,7 +155,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
   <footer>
    <div class="banner" id="banner" role="status"><span id="bannerText"></span><button id="bannerBtn" type="button">Details</button></div>
    <div class="dhikr" id="dhikr"></div>
-   <div class="qnow" id="qnow" hidden><span id="qTitle"></span><button id="qToggle" type="button">Pause</button><button id="qNextBtn" type="button">Next</button></div>
+   <div class="qnow" id="qnow"><span id="qTitle"></span><div class="ctl"><button class="ic" id="qPrevBtn" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button><button class="ic big" id="qToggle" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button><button class="ic" id="qNextBtn" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg></button></div></div>
    <div class="tools"><button class="qbtn" id="quranBtn" type="button">Quran</button><button class="gear" id="gear" type="button" aria-label="Settings">⚙</button></div>
   </footer>
  </div>
@@ -391,6 +397,7 @@ const RB='https://backup.qurango.net/radio/';
 const RADIOS=[['mix','Main radio (many reciters)'],['mishary_alafasi','Mishary Alafasy'],['abdulrahman_alsudaes','Abdulrahman Al-Sudais'],['saud_alshuraim','Saud Al-Shuraim'],['maher','Maher Al-Muaiqly'],['saad_alghamdi','Saad Al-Ghamdi'],['abdulbasit_abdulsamad','Abdul Basit Abdul Samad'],['mohammed_siddiq_alminshawi','Mohamed Siddiq Al-Minshawi'],['mahmoud_khalil_alhussary','Mahmoud Khalil Al-Husary'],['yasser_aldosari','Yasser Al-Dosari'],['nasser_alqatami','Nasser Al-Qatami'],['sakeenah','Verses of serenity'],['tarateel','Short beautiful recitations'],['Surah_Al-Mulk','Surah Al-Mulk']];
 const ATHKAR={morning:[RB+'athkar_sabah','Morning athkar'],evening:[RB+'athkar_masa','Evening athkar']};
 const SURAHS='Al-Fatihah|Al-Baqarah|Al-Imran|An-Nisa|Al-Maidah|Al-Anam|Al-Araf|Al-Anfal|At-Tawbah|Yunus|Hud|Yusuf|Ar-Rad|Ibrahim|Al-Hijr|An-Nahl|Al-Isra|Al-Kahf|Maryam|Taha|Al-Anbiya|Al-Hajj|Al-Muminun|An-Nur|Al-Furqan|Ash-Shuara|An-Naml|Al-Qasas|Al-Ankabut|Ar-Rum|Luqman|As-Sajdah|Al-Ahzab|Saba|Fatir|Ya-Sin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Ash-Shura|Az-Zukhruf|Ad-Dukhan|Al-Jathiyah|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Adh-Dhariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqiah|Al-Hadid|Al-Mujadilah|Al-Hashr|Al-Mumtahanah|As-Saff|Al-Jumuah|Al-Munafiqun|At-Taghabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqah|Al-Maarij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddaththir|Al-Qiyamah|Al-Insan|Al-Mursalat|An-Naba|An-Naziat|Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Inshiqaq|Al-Buruj|At-Tariq|Al-Ala|Al-Ghashiyah|Al-Fajr|Al-Balad|Ash-Shams|Al-Layl|Ad-Duha|Ash-Sharh|At-Tin|Al-Alaq|Al-Qadr|Al-Bayyinah|Az-Zalzalah|Al-Adiyat|Al-Qariah|At-Takathur|Al-Asr|Al-Humazah|Al-Fil|Quraysh|Al-Maun|Al-Kawthar|Al-Kafirun|An-Nasr|Al-Masad|Al-Ikhlas|Al-Falaq|An-Nas'.split('|');
+const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>',ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>';
 const qa=new Audio();qa.preload='none';
 let cur=null,qNote='',stopAt=0,retried=false;
 const qFired=new Set();
@@ -401,7 +408,7 @@ function initQ(){
  fill($('radSel'),RADIOS,store.get('rad')||'mix');
  for(const id of ['s_morn','t_morn','s_eve','t_eve','s_daily','t_daily','s_kahf','t_kahf','s_dur']){const v=store.get(id);if(v!==null)$(id).value=v;$(id).addEventListener('change',()=>store.set(id,$(id).value))}
  if(store.get('s_dur')===null)$('s_dur').value='30';
- for(const id of ['recSel','surSel','radSel'])$(id).addEventListener('change',()=>store.set({recSel:'rec',surSel:'sur',radSel:'rad'}[id],$(id).value));
+ for(const id of ['recSel','surSel','radSel'])$(id).addEventListener('change',()=>{store.set({recSel:'rec',surSel:'sur',radSel:'rad'}[id],$(id).value);renderNow()});
  syncCont();
 }
 const contOn=()=>store.get('cont')!=='0';
@@ -412,13 +419,22 @@ function playSurah(rec,n){const r=RECITERS.find(x=>x[0]===rec)||RECITERS[0];n=Ma
 function playLive(url,title){const d=+($('s_dur').value||0);stopAt=d?Date.now()+d*60e3:0;start(url,{kind:'live',url,title})}
 function qPause(note){qa.pause();if(note)qNote=note;renderNow()}
 function qStopAll(){qa.pause();qa.removeAttribute('src');qa.load();cur=null;stopAt=0;renderNow()}
-function renderNow(){const has=!!cur;$('qnow').hidden=!has;$('dhikr').classList.toggle('hideq',has);if(!has)return;
- $('qTitle').textContent=qNote||cur.title;$('qToggle').textContent=qa.paused?'Play':'Pause';$('qNextBtn').hidden=cur.kind!=='surah'}
+function renderNow(){const has=!!cur;$('qnow').classList.toggle('idle',!has);$('dhikr').classList.toggle('hideq',has);
+ const playing=has&&!qa.paused;$('qToggle').innerHTML=playing?ICON_PAUSE:ICON_PLAY;$('qToggle').setAttribute('aria-label',playing?'Pause':'Play');
+ if(!has){const r=RECITERS.find(x=>x[0]===$('recSel').value)||RECITERS[0];$('qTitle').textContent='Surah '+SURAHS[(+$('surSel').value||1)-1]+' · '+r[1];return}
+ $('qTitle').textContent=qNote||cur.title;}
 qa.addEventListener('ended',()=>{if(cur&&cur.kind==='surah'){if(contOn()&&cur.n<114)playSurah(cur.rec,cur.n+1);else qStopAll()}else if(cur&&cur.kind==='live'&&!retried){retried=true;setTimeout(()=>{if(cur&&cur.kind==='live'){qa.src=cur.url;qa.play().catch(()=>{})}},4000)}});
 qa.addEventListener('error',()=>{if(!cur)return;qNote='Could not connect. Check the internet.';renderNow()});
 qa.addEventListener('playing',()=>{qNote='';renderNow()});qa.addEventListener('pause',renderNow);
-$('qToggle').addEventListener('click',()=>{if(!cur)return;if(qa.paused){if(cur.kind==='live')qa.src=cur.url;qNote='';qa.play().catch(()=>{})}else qPause()});
-$('qNextBtn').addEventListener('click',()=>{if(cur&&cur.kind==='surah')playSurah(cur.rec,cur.n<114?cur.n+1:1)});
+$('qToggle').addEventListener('click',()=>{if(!cur){playSurah($('recSel').value,+$('surSel').value);return}if(qa.paused){if(cur.kind==='live')qa.src=cur.url;qNote='';qa.play().catch(()=>{})}else qPause()});
+function step(d){
+ if(!cur){const n=((+$('surSel').value||1)-1+d+114)%114+1;$('surSel').value=String(n);store.set('sur',String(n));renderNow();return}
+ if(cur.kind==='surah'){playSurah(cur.rec,((cur.n-1+d+114)%114)+1);return}
+ const list=[...RADIOS.map(r=>[RB+r[0],'Quran radio · '+r[1]]),ATHKAR.morning.map((x,i)=>i?x:x),ATHKAR.evening];
+ let i=list.findIndex(x=>x[0]===cur.url);i=(i+d+list.length)%list.length;playLive(list[i][0],list[i][1]);
+}
+$('qNextBtn').addEventListener('click',()=>step(1));
+$('qPrevBtn').addEventListener('click',()=>step(-1));
 $('playSurah').addEventListener('click',()=>playSurah($('recSel').value,+$('surSel').value));
 $('playRadio').addEventListener('click',()=>{const r=RADIOS.find(x=>x[0]===$('radSel').value)||RADIOS[0];playLive(RB+r[0],'Quran radio · '+r[1])});
 $('playMorning').addEventListener('click',()=>playLive(...ATHKAR.morning));
@@ -493,7 +509,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // reload once a day at 3:10 AM to pick up page updates (skipped while audio plays)
 setInterval(()=>{const t=new Date();if(t.getHours()===3&&t.getMinutes()===10&&!audioPlaying&&qa.paused)location.reload()},60e3);
 
-renderChips();$('masjidSel').addEventListener('change',()=>{sel=$('masjidSel').value;store.set('sel',sel);tick(true)});sync();loadAudio();initQ();showDhikr();setInterval(showDhikr,60000);
+renderChips();$('masjidSel').addEventListener('change',()=>{sel=$('masjidSel').value;store.set('sel',sel);tick(true)});sync();loadAudio();initQ();renderNow();showDhikr();setInterval(showDhikr,60000);
 tick(true);
 setInterval(()=>tick(false),1000);
 loadTimes();setInterval(loadTimes,15*60e3);
