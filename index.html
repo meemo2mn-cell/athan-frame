@@ -541,6 +541,18 @@ try{const c=JSON.parse(store.get('times')||'null');if(c&&typeof c==='object'){da
 // keep the screen awake while the display is open
 let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+// check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
+const BUILD='20261204135545';
+async function checkUpdate(){
+ try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
+  if(!v||v===BUILD)return;
+  const busy=audioPlaying||!qa.paused||!$('panel').hidden||!$('qpop').hidden;
+  const m=MASJIDS.find(x=>x.id===sel);const tt=now();const td=day(m,tt).times;
+  const nearPrayer=td&&FIVE.some(([k])=>td[k].a&&Math.abs(td[k].a-tt)<3*60e3);
+  if(!busy&&!nearPrayer)location.reload();
+ }catch(e){}
+}
+setInterval(checkUpdate,5*60e3);setTimeout(checkUpdate,20e3);
 // reload once a day at 3:10 AM to pick up page updates (skipped while audio plays)
 setInterval(()=>{const t=new Date();if(t.getHours()===3&&t.getMinutes()===10&&!audioPlaying&&qa.paused)location.reload()},60e3);
 
