@@ -120,6 +120,10 @@ footer{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-be
 .hcard .en{font-size:clamp(13px,1.7vmin,16px);color:var(--mute);margin-top:6px;line-height:1.45}
 .hcard .ref{font-size:12px;color:var(--gold);margin-top:6px}
 @media (max-height:620px){.hcard .ar{display:none}}
+.amute{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;display:flex;align-items:center;gap:12px;font:600 clamp(18px,2.6vmin,24px) "Hanken Grotesk",sans-serif;color:var(--onTile);background:var(--tile);border:0;border-radius:999px;padding:16px 30px;min-height:64px;box-shadow:0 10px 34px rgba(0,0,0,.4);cursor:pointer;animation:apulse 2s ease-in-out infinite}
+.amute[hidden]{display:none}
+.amute svg{width:30px;height:30px}
+@keyframes apulse{50%{box-shadow:0 10px 34px rgba(0,0,0,.4),0 0 0 10px color-mix(in srgb,var(--tile) 30%,transparent)}}
 .panel{position:fixed;inset:auto 0 0 auto;top:0;width:min(440px,100%);background:var(--panel);border-left:1px solid rgba(var(--lineRGB),.15);z-index:6;overflow:auto;padding:22px;display:grid;gap:18px;align-content:start}
 .panel[hidden]{display:none}
 .panel h2{font:600 24px "Reem Kufi",sans-serif;margin:0}
@@ -176,6 +180,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
   <footer>
    <div class="banner" id="banner" role="status"><span id="bannerText"></span><button id="bannerBtn" type="button">Details</button></div>
    <div class="dhikr" id="dhikr"></div>
+   <button class="amute" id="athMute" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mute athan</button>
    <div class="qnow" id="qnow"><span id="qTitle"></span><div class="ctl"><button class="ic" id="qPrevBtn" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button><button class="ic big" id="qToggle" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button><button class="ic" id="qNextBtn" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg></button></div><label class="mvol" title="Quran volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" id="qVol2" min="0" max="100" step="1" aria-label="Quran volume"></label></div>
    <div class="tools"><button class="qbtn" id="quranBtn" type="button">Quran</button><button class="gear" id="gear" type="button" aria-label="Settings">⚙</button></div>
   </footer>
@@ -412,7 +417,9 @@ function tick(force){
 
 // ---------- audio ----------
 const au=new Audio();au.preload='auto';let audioPlaying=false,unlocked=false;
-au.addEventListener('playing',()=>{audioPlaying=true});au.addEventListener('ended',()=>{audioPlaying=false});au.addEventListener('pause',()=>{audioPlaying=false});
+const showMute=v=>{$('athMute').hidden=!v};
+au.addEventListener('playing',()=>{audioPlaying=true;showMute(true)});au.addEventListener('ended',()=>{audioPlaying=false;showMute(false)});au.addEventListener('pause',()=>{audioPlaying=false;showMute(false)});au.addEventListener('error',()=>showMute(false));
+$('athMute').addEventListener('click',()=>{au.pause();showMute(false)});
 const AB='https://cdn.jsdelivr.net/gh/abodehq/Athan-MP3@master/Sounds/';
 const ATHANS=[
  ['makkah','Makkah (Masjid al-Haram) · lower quality','Athan Makkah'],
@@ -589,7 +596,7 @@ try{const c=JSON.parse(store.get('times')||'null');if(c&&typeof c==='object'){da
 let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261204170252';
+const BUILD='20261205032238';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
