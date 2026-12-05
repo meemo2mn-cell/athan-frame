@@ -22,7 +22,6 @@ html[data-skin=marble] .star{opacity:.12}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 90% at 30% 40%,var(--hi) 0,var(--bg) 45%,var(--bg2) 100%);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden;transition:filter 1.5s}
-body.dim{filter:brightness(.38)}
 .frame{position:fixed;inset:0;padding:clamp(14px,2.4vmin,30px)}
 .frame.on::before{content:"";position:absolute;inset:clamp(6px,1.1vmin,12px);border:2px solid var(--gold);border-radius:6px;box-shadow:inset 0 0 0 6px rgba(217,196,143,.12),inset 0 0 0 7px rgba(217,196,143,.5);pointer-events:none}
 .frame.on .corner{display:block}
@@ -241,7 +240,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
   <div class="sched"><label for="skinSel">Colors</label><select id="skinSel">
    <option value="auto">Automatic by prayer times</option><option value="green">Masjid Green</option><option value="night">Night Blue</option><option value="marble">Marble &amp; Gold</option><option value="terra">Andalusian Terracotta</option></select></div>
   <p id="skinNote" style="margin:8px 0 10px">Automatic: Marble &amp; Gold after morning athkar, Masjid Green after Dhuhr athan, Andalusian Terracotta after Asr athan, Night Blue after evening athkar.</p>
-  <div class="btns"><button class="btn" id="frameBtn" type="button">Frame on</button><button class="btn" id="dimBtn" type="button">Night dimming on</button><button class="btn" id="hadBtn" type="button">Hadith on</button><button class="btn" id="fsBtn" type="button">Full screen</button></div>
+  <div class="btns"><button class="btn" id="frameBtn" type="button">Frame on</button><button class="btn" id="hadBtn" type="button">Hadith on</button><button class="btn" id="fsBtn" type="button">Full screen</button></div>
  </div>
  <div>
   <h3>Test mode</h3>
@@ -277,7 +276,7 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const store={get(k){try{return localStorage.getItem('af_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('af_'+k,v)}catch(e){}}};
 let sel=store.get('sel')||'oppc', offset=0, data={}, dbOk=null, fakeStale=false;
-let muted=store.get('muted')==='1', dimOn=store.get('dim')!=='0', frameOn=store.get('frame')!=='0';
+let muted=store.get('muted')==='1', frameOn=store.get('frame')!=='0';
 const played=new Set();
 const now=()=>new Date(Date.now()+offset);
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -408,10 +407,7 @@ function tick(force){
  for(const [k] of FIVE){const a=today[k].a;const id=sel+dkey(t)+k;if(a&&t>=a&&t-a<60e3&&!played.has(id)){played.add(id);playAthan(k)}}
  if(!qa.paused&&nxtTime&&nxtTime-t>0&&nxtTime-t<60e3){qPause('Paused for the athan')}
  qSchedule(t);
- // night dimming: after isha + 60 min until fajr - 30 min
  applySkin(t,today);renderHadith(t);
- const night=dimOn&&(t>new Date(+today.isha.a+3600e3)||t<new Date(+today.fajr.a-1800e3));
- document.body.classList.toggle('dim',night&&!audioPlaying);
  if(t.getSeconds()===0||force){renderBanner();if(!$('panel').hidden)renderStatus()}
 }
 
@@ -556,12 +552,10 @@ $('stopNow').addEventListener('click',()=>{au.pause()});
 // ---------- controls ----------
 function sync(){
  $('muteBtn').textContent=muted?'Athan muted (tap to turn on)':'Athan on (tap to mute)';$('muteBtn').classList.toggle('on',!muted);
- $('dimBtn').textContent=dimOn?'Night dimming on':'Night dimming off';$('dimBtn').classList.toggle('on',dimOn);
  $('hadBtn').textContent=hadOn?'Hadith on':'Hadith off';$('hadBtn').classList.toggle('on',hadOn);$('hcard').hidden=!hadOn;hadDay='';
  $('frameBtn').textContent=frameOn?'Frame on':'Frame off';$('frameBtn').classList.toggle('on',frameOn);$('frame').classList.toggle('on',frameOn);
 }
 $('muteBtn').addEventListener('click',()=>{muted=!muted;store.set('muted',muted?'1':'0');sync()});
-$('dimBtn').addEventListener('click',()=>{dimOn=!dimOn;store.set('dim',dimOn?'1':'0');sync()});
 $('hadBtn').addEventListener('click',()=>{hadOn=!hadOn;store.set('hadith',hadOn?'1':'0');sync();tick(true)});
 $('frameBtn').addEventListener('click',()=>{frameOn=!frameOn;store.set('frame',frameOn?'1':'0');sync()});
 function fullscreen(){const el=document.documentElement;try{const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -596,7 +590,7 @@ try{const c=JSON.parse(store.get('times')||'null');if(c&&typeof c==='object'){da
 let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261205032238';
+const BUILD='20261205033134';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
