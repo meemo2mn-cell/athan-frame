@@ -191,7 +191,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
 <div class="overlay" id="start">
  <div>
   <p style="font:600 clamp(26px,5vmin,44px) 'Reem Kufi';margin:0 0 10px">Athan Frame</p>
-  <p style="color:var(--mute);margin:0 0 22px">Tap once so the athan can play and the screen can go full screen.</p>
+  <p id="startMsg" style="color:var(--mute);margin:0 0 22px">Tap once so the athan can play and the screen can go full screen.</p>
   <button class="big" id="startBtn" type="button">Start display</button>
  </div>
 </div>
@@ -437,7 +437,7 @@ const DEF_ATH='alafasy';
 let fileAth='',fileFaj='';
 function athanUrl(k){let v=k==='fajr'?(store.get('faj')||'same'):(store.get('ath')||DEF_ATH);if(v==='same')v=store.get('ath')||DEF_ATH;
  if(v==='file'&&fileAth)return fileAth;if(v==='ffile'&&fileFaj)return fileFaj;const a=ATHANS.find(x=>x[0]===v)||ATHANS.find(x=>x[0]===DEF_ATH);return a[2]}
-function playAthan(k){if(muted)return;if(!qa.paused){qPause('Paused for the athan')}au.src=athanUrl(k);au.currentTime=0;au.play().catch(()=>{$('audioState').textContent='The athan could not play. Tap "Start display" again, and check the internet connection.'})}
+function playAthan(k){if(muted)return;if(!qa.paused){qPause('Paused for the athan')}au.src=athanUrl(k);au.currentTime=0;au.play().catch(e=>{$('audioState').textContent='The athan could not play. Tap "Start display" again, and check the internet connection.';if(e&&e.name==='NotAllowedError')needTap('The athan was blocked by the browser. Tap anywhere to turn the athan sound back on.')})}
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('athanframe',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbPut(k,v){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('f','readwrite');tx.objectStore('f').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
 async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('f');const q=tx.objectStore('f').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
@@ -565,10 +565,16 @@ $('skinSel').addEventListener('change',()=>{store.set('skin',$('skinSel').value)
 $('gear').addEventListener('click',()=>{$('qpop').hidden=true;$('quranBtn').setAttribute('aria-expanded','false');$('panel').hidden=false;renderStatus()});
 $('closePanel').addEventListener('click',()=>{$('panel').hidden=true});
 $('bannerBtn').addEventListener('click',()=>{$('panel').hidden=false;renderStatus()});
-$('startBtn').addEventListener('click',()=>{
- $('start').hidden=true;fullscreen();
- wake();
-});
+// sound check: browsers block sound until the screen is tapped once. After a reload, try again by itself;
+// if the browser still blocks it, show the start screen so the athan is never silently skipped.
+const SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+function soundCheck(){const s=new Audio(SILENT);s.volume=0;return s.play().then(()=>true,()=>false)}
+function needTap(msg){$('startMsg').textContent=msg;$('start').hidden=false}
+function startDisplay(){$('start').hidden=true;store.set('started','1');fullscreen();wake();soundCheck()}
+$('startBtn').addEventListener('click',e=>{e.stopPropagation();startDisplay()});
+$('start').addEventListener('click',startDisplay);
+if(store.get('started')==='1'){$('start').hidden=true;soundCheck().then(ok=>{if(!ok)needTap('Tap anywhere to turn the athan sound back on.')})}
+setInterval(()=>{if($('start').hidden)soundCheck().then(ok=>{if(!ok)needTap('Tap anywhere to turn the athan sound back on.')})},10*60e3);
 for(const [k,en] of FIVE){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=en;b.addEventListener('click',()=>{
  const m=MASJIDS.find(x=>x.id===sel);const a=day(m,new Date()).times[k].a;if(!a)return;
  offset=(+a-60e3)-Date.now();for(const id of [...played])if(id.endsWith(k))played.delete(id);$('testTag').hidden=false;tick(true)});$('jumps').appendChild(b)}
@@ -589,8 +595,9 @@ try{const c=JSON.parse(store.get('times')||'null');if(c&&typeof c==='object'){da
 // keep the screen awake while the display is open
 let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261205033134';
+const BUILD='20261205200657';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
@@ -601,8 +608,6 @@ async function checkUpdate(){
  }catch(e){}
 }
 setInterval(checkUpdate,5*60e3);setTimeout(checkUpdate,20e3);
-// reload once a day at 3:10 AM to pick up page updates (skipped while audio plays)
-setInterval(()=>{const t=new Date();if(t.getHours()===3&&t.getMinutes()===10&&!audioPlaying&&qa.paused)location.reload()},60e3);
 
 renderChips();$('masjidSel').addEventListener('change',()=>{sel=$('masjidSel').value;store.set('sel',sel);tick(true)});sync();loadAudio();initQ();initVol();renderNow();showDhikr();setInterval(showDhikr,60000);
 tick(true);
