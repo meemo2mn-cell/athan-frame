@@ -187,6 +187,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
 </div>
 
 <div class="test" id="testTag" hidden>Test mode: clock shifted</div>
+<div class="test" id="athErr" hidden style="top:44px;max-width:90vw;white-space:normal;text-align:center"></div>
 
 <div class="overlay" id="start">
  <div>
@@ -384,7 +385,7 @@ function tick(force){
  const t=now(), m=MASJIDS.find(x=>x.id===sel);
  const h=t.getHours()%12||12;$('clock').textContent='';$('clock').append(h+':'+pad(t.getMinutes()));const sm=document.createElement('small');sm.textContent=t.getHours()<12?'AM':'PM';$('clock').appendChild(sm);
  $('greg').textContent=t.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
- try{$('hijri').textContent=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(t)}catch(e){$('hijri').textContent=''}
+ $('hijri').textContent=hijri(t);
  const today=day(m,t).times; if(!today){return}
  let cur=null,nxt=null,nxtTime=null,nxtIq=null,nxtName='';
  for(const [k,en] of FIVE){const a=today[k].a;if(a<=t)cur=k;else if(!nxt){nxt=k;nxtTime=a;nxtIq=today[k].i;nxtName=en}}
@@ -437,7 +438,32 @@ const DEF_ATH='alafasy';
 let fileAth='',fileFaj='';
 function athanUrl(k){let v=k==='fajr'?(store.get('faj')||'same'):(store.get('ath')||DEF_ATH);if(v==='same')v=store.get('ath')||DEF_ATH;
  if(v==='file'&&fileAth)return fileAth;if(v==='ffile'&&fileFaj)return fileFaj;const a=ATHANS.find(x=>x[0]===v)||ATHANS.find(x=>x[0]===DEF_ATH);return a[2]}
-function playAthan(k){if(muted)return;if(!qa.paused){qPause('Paused for the athan')}au.src=athanUrl(k);au.currentTime=0;au.play().catch(e=>{$('audioState').textContent='The athan could not play. Tap "Start display" again, and check the internet connection.';if(e&&e.name==='NotAllowedError')needTap('The athan was blocked by the browser. Tap anywhere to turn the athan sound back on.')})}
+function athErr(msg){const el=$('athErr');el.textContent=msg;el.hidden=!msg;if(msg)$('audioState').textContent=msg}
+const HM=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah'];
+function hijri(t){
+ try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
+  if(/islamic/.test(f.resolvedOptions().calendar||'')){const x=f.format(t);if(!/BC|AD/.test(x))return x.replace(/ AH$/,'')+' AH'}}catch(e){}
+ // arithmetic Islamic calendar (can differ by a day from the local moon sighting)
+ const jd=Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5)+2440588;
+ let l=jd-1948440+10632;const n=Math.floor((l-1)/10631);l=l-10631*n+354;
+ const j=Math.floor((10985-l)/5316)*Math.floor(50*l/17719)+Math.floor(l/5670)*Math.floor(43*l/15238);
+ l=l-Math.floor((30-j)/15)*Math.floor(17719*j/50)-Math.floor(j/16)*Math.floor(15238*j/43)+29;
+ const m=Math.floor(24*l/709),d=l-Math.floor(709*m/24),y=30*n+j-30;
+ return d+' '+HM[m-1]+' '+y+' AH';
+}
+function playAthan(k){
+ if(muted){athErr('Athan time, but the athan is muted in Settings');setTimeout(()=>athErr(''),5*60e3);return}
+ if(!qa.paused){qPause('Paused for the athan')}
+ athErr('');initVolA();
+ if(au.volume===0)athErr('Athan time, but the athan volume is at 0% in Settings');
+ try{au.src=athanUrl(k);au.load()}catch(e){}
+ let p;try{p=au.play()}catch(e){athErr('The athan could not play ('+(e.name||e)+'). Tap here to try again.');return}
+ if(p&&p.catch)p.catch(e=>{const n=(e&&e.name)||'error';
+  if(n==='NotAllowedError')needTap('The athan was blocked by the browser. Tap anywhere to turn the athan sound back on.');
+  athErr('The athan could not play ('+n+'). Tap here to try again.')});
+}
+au.addEventListener('error',()=>{const c=au.error&&au.error.code;athErr('The athan sound could not load (code '+c+'). Check the internet connection. Tap here to try again.')});
+$('athErr').addEventListener('click',()=>{athErr('');au.play().catch(e=>athErr('Still could not play ('+((e&&e.name)||'error')+').'))});
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('athanframe',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function idbPut(k,v){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('f','readwrite');tx.objectStore('f').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
 async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction('f');const q=tx.objectStore('f').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
@@ -476,6 +502,7 @@ const qa=new Audio();qa.preload='none';
 let cur=null,qNote='',stopAt=0,retried=false;
 const qFired=new Set();
 function fill(sel,opts,cur){sel.textContent='';for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)}if(opts.some(o=>o[0]===cur))sel.value=cur}
+function initVolA(){const n=+$('aVol').value;au.volume=Math.max(0,Math.min(1,(isNaN(n)?100:n)/100))}
 function initVol(){
  const setup=(id,out,key,def,el)=>{const r=$(id);const v=+(store.get(key)??def);r.value=String(isNaN(v)?def:v);
   const apply=()=>{const n=+r.value;el.volume=Math.max(0,Math.min(1,n/100));$(out).textContent=n+'%'};apply();
@@ -570,7 +597,11 @@ $('bannerBtn').addEventListener('click',()=>{$('panel').hidden=false;renderStatu
 const SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 function soundCheck(){const s=new Audio(SILENT);s.volume=0;return s.play().then(()=>true,()=>false)}
 function needTap(msg){$('startMsg').textContent=msg;$('start').hidden=false}
-function startDisplay(){$('start').hidden=true;store.set('started','1');fullscreen();wake();soundCheck()}
+function startDisplay(){
+ // unlock the athan player first: some tablets only allow sound on a player that was started by a tap,
+ // and going full screen uses up the tap
+ if(au.paused){try{au.src=SILENT;au.volume=0;const p=au.play();if(p&&p.then)p.then(()=>{au.pause();initVolA()},()=>initVolA())}catch(e){initVolA()}}
+ soundCheck();$('start').hidden=true;store.set('started','1');wake();fullscreen();athErr('');}
 $('startBtn').addEventListener('click',e=>{e.stopPropagation();startDisplay()});
 $('start').addEventListener('click',startDisplay);
 if(store.get('started')==='1'){$('start').hidden=true;soundCheck().then(ok=>{if(!ok)needTap('Tap anywhere to turn the athan sound back on.')})}
@@ -597,7 +628,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261205200657';
+const BUILD='20261206111246';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
