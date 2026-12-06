@@ -224,9 +224,9 @@
   "pic": {
    "name": "Palos Islamic Center",
    "source": "https://palosic.org/services/prayer/prayer-times/",
-   "ok": false,
-   "note": "Couldn't read the Palos prayer schedule today (the table didn't load); showing previously saved times.",
-   "checkedAt": "2026-12-06T10:38:33Z",
+   "ok": true,
+   "note": "",
+   "checkedAt": "2026-12-06T10:50:00Z",
    "jumuah": [],
    "days": {
     "2026-12-03": {
