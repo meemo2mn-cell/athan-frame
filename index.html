@@ -240,6 +240,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
   <h3>Display</h3>
   <div class="sched"><label for="skinSel">Colors</label><select id="skinSel">
    <option value="auto">Automatic by prayer times</option><option value="green">Masjid Green</option><option value="night">Night Blue</option><option value="marble">Marble &amp; Gold</option><option value="terra">Andalusian Terracotta</option></select></div>
+  <div class="sched"><label for="hadjSel">Islamic date</label><select id="hadjSel"><option value="auto">Automatic</option><option value="-1">Move back 1 day</option><option value="0">No change</option><option value="1">Move forward 1 day</option></select></div>
   <p id="skinNote" style="margin:8px 0 10px">Automatic: Marble &amp; Gold after morning athkar, Masjid Green after Dhuhr athan, Andalusian Terracotta after Asr athan, Night Blue after evening athkar.</p>
   <div class="btns"><button class="btn" id="frameBtn" type="button">Frame on</button><button class="btn" id="hadBtn" type="button">Hadith on</button><button class="btn" id="fsBtn" type="button">Full screen</button></div>
  </div>
@@ -440,11 +441,15 @@ function athanUrl(k){let v=k==='fajr'?(store.get('faj')||'same'):(store.get('ath
  if(v==='file'&&fileAth)return fileAth;if(v==='ffile'&&fileFaj)return fileFaj;const a=ATHANS.find(x=>x[0]===v)||ATHANS.find(x=>x[0]===DEF_ATH);return a[2]}
 function athErr(msg){const el=$('athErr');el.textContent=msg;el.hidden=!msg;if(msg)$('audioState').textContent=msg}
 const HM=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Shaban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah'];
-function hijri(t){
+// The built-in calendar (when the browser has it) follows Umm al-Qura; the backup arithmetic runs a day
+// behind it in some months, so it starts one day later. Settings can shift either by a day.
+function hAdj(){const v=store.get('hadj');return v===null?'auto':v}
+function hijri(t){const a=hAdj();if(a==='auto')return hijriCalc(t,null);return hijriCalc(t,+a)}
+function hijriCalc(t,adj){
  try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
-  if(/islamic/.test(f.resolvedOptions().calendar||'')){const x=f.format(t);if(!/BC|AD/.test(x))return x.replace(/ AH$/,'')+' AH'}}catch(e){}
+  if(/islamic/.test(f.resolvedOptions().calendar||'')){const x=f.format(new Date(+t+(adj||0)*864e5));if(!/BC|AD/.test(x))return x.replace(/ AH$/,'')+' AH'}}catch(e){}
  // arithmetic Islamic calendar (can differ by a day from the local moon sighting)
- const jd=Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5)+2440588;
+ const jd=Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5)+2440588+(adj===null?1:adj);
  let l=jd-1948440+10632;const n=Math.floor((l-1)/10631);l=l-10631*n+354;
  const j=Math.floor((10985-l)/5316)*Math.floor(50*l/17719)+Math.floor(l/5670)*Math.floor(43*l/15238);
  l=l-Math.floor((30-j)/15)*Math.floor(17719*j/50)-Math.floor(j/16)*Math.floor(15238*j/43)+29;
@@ -588,6 +593,7 @@ $('frameBtn').addEventListener('click',()=>{frameOn=!frameOn;store.set('frame',f
 function fullscreen(){const el=document.documentElement;try{const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 $('fsBtn').addEventListener('click',fullscreen);
 $('skinSel').value=store.get('skin')||'auto';
+$('hadjSel').value=hAdj();$('hadjSel').addEventListener('change',()=>{store.set('hadj',$('hadjSel').value);tick(true)});
 $('skinSel').addEventListener('change',()=>{store.set('skin',$('skinSel').value);lastSkin='';tick(true)});
 $('gear').addEventListener('click',()=>{$('qpop').hidden=true;$('quranBtn').setAttribute('aria-expanded','false');$('panel').hidden=false;renderStatus()});
 $('closePanel').addEventListener('click',()=>{$('panel').hidden=true});
@@ -604,6 +610,8 @@ function startDisplay(){
  soundCheck();$('start').hidden=true;store.set('started','1');wake();fullscreen();athErr('');}
 $('startBtn').addEventListener('click',e=>{e.stopPropagation();startDisplay()});
 $('start').addEventListener('click',startDisplay);
+const IN_APP=/AthanFrameApp/.test(navigator.userAgent);
+if(IN_APP){store.set('started','1');$('fsBtn').hidden=true}
 if(store.get('started')==='1'){$('start').hidden=true;soundCheck().then(ok=>{if(!ok)needTap('Tap anywhere to turn the athan sound back on.')})}
 setInterval(()=>{if($('start').hidden)soundCheck().then(ok=>{if(!ok)needTap('Tap anywhere to turn the athan sound back on.')})},10*60e3);
 for(const [k,en] of FIVE){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=en;b.addEventListener('click',()=>{
@@ -628,7 +636,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261206111246';
+const BUILD='20261207043041';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
