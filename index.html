@@ -499,7 +499,7 @@ $('stopNow').addEventListener('click',()=>{au.pause()});
 // ---------- quran & athkar (streaming) ----------
 const RECITERS=[['afs','Mishary Alafasy','mishary-alafasy/r1'],['sds','Abdulrahman Al-Sudais','abdulrahman-sudais/r1'],['shur','Saud Al-Shuraim','saud-shuraim/r1'],['maher','Maher Al-Muaiqly','maher-muaiqly/r1'],['gmd','Saad Al-Ghamdi','saad-ghamdi/r1'],['basit','Abdul Basit Abdul Samad','abdulbasit-abdulsamad/r3'],['minsh','Mohamed Siddiq Al-Minshawi','muhammad-minshawi/r1'],['husr','Mahmoud Khalil Al-Husary','mahmoud-husary/r1'],['yasser','Yasser Al-Dosari','yasser-dosari/r1'],['qtm','Nasser Al-Qatami','nasser-qatami/r1'],['ajm','Ahmad Al-Ajmy','ahmad-ajmi/r1']];
 const RB='https://backup.qurango.net/radio/';
-const RADIOS=[['mix','Main radio (many reciters)'],['mishary_alafasi','Mishary Alafasy'],['abdulrahman_alsudaes','Abdulrahman Al-Sudais'],['saud_alshuraim','Saud Al-Shuraim'],['maher','Maher Al-Muaiqly'],['saad_alghamdi','Saad Al-Ghamdi'],['abdulbasit_abdulsamad','Abdul Basit Abdul Samad'],['mohammed_siddiq_alminshawi','Mohamed Siddiq Al-Minshawi'],['mahmoud_khalil_alhussary','Mahmoud Khalil Al-Husary'],['yasser_aldosari','Yasser Al-Dosari'],['nasser_alqatami','Nasser Al-Qatami'],['sakeenah','Verses of serenity'],['tarateel','Short beautiful recitations'],['Surah_Al-Mulk','Surah Al-Mulk']];
+const RADIOS=[['mix','Main radio (many reciters)'],['https://stream.radiojar.com/8s5u5tpdtwzuv','Quran Radio from Cairo · إذاعة القرآن الكريم من القاهرة'],['mishary_alafasi','Mishary Alafasy'],['abdulrahman_alsudaes','Abdulrahman Al-Sudais'],['saud_alshuraim','Saud Al-Shuraim'],['maher','Maher Al-Muaiqly'],['saad_alghamdi','Saad Al-Ghamdi'],['abdulbasit_abdulsamad','Abdul Basit Abdul Samad'],['mohammed_siddiq_alminshawi','Mohamed Siddiq Al-Minshawi'],['mahmoud_khalil_alhussary','Mahmoud Khalil Al-Husary'],['yasser_aldosari','Yasser Al-Dosari'],['nasser_alqatami','Nasser Al-Qatami'],['sakeenah','Verses of serenity'],['tarateel','Short beautiful recitations'],['Surah_Al-Mulk','Surah Al-Mulk']];
 const ATHKAR={morning:[RB+'athkar_sabah','Morning athkar'],evening:[RB+'athkar_masa','Evening athkar']};
 const SURAHS='Al-Fatihah|Al-Baqarah|Al-Imran|An-Nisa|Al-Maidah|Al-Anam|Al-Araf|Al-Anfal|At-Tawbah|Yunus|Hud|Yusuf|Ar-Rad|Ibrahim|Al-Hijr|An-Nahl|Al-Isra|Al-Kahf|Maryam|Taha|Al-Anbiya|Al-Hajj|Al-Muminun|An-Nur|Al-Furqan|Ash-Shuara|An-Naml|Al-Qasas|Al-Ankabut|Ar-Rum|Luqman|As-Sajdah|Al-Ahzab|Saba|Fatir|Ya-Sin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Ash-Shura|Az-Zukhruf|Ad-Dukhan|Al-Jathiyah|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Adh-Dhariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqiah|Al-Hadid|Al-Mujadilah|Al-Hashr|Al-Mumtahanah|As-Saff|Al-Jumuah|Al-Munafiqun|At-Taghabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqah|Al-Maarij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddaththir|Al-Qiyamah|Al-Insan|Al-Mursalat|An-Naba|An-Naziat|Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Inshiqaq|Al-Buruj|At-Tariq|Al-Ala|Al-Ghashiyah|Al-Fajr|Al-Balad|Ash-Shams|Al-Layl|Ad-Duha|Ash-Sharh|At-Tin|Al-Alaq|Al-Qadr|Al-Bayyinah|Az-Zalzalah|Al-Adiyat|Al-Qariah|At-Takathur|Al-Asr|Al-Humazah|Al-Fil|Quraysh|Al-Maun|Al-Kawthar|Al-Kafirun|An-Nasr|Al-Masad|Al-Ikhlas|Al-Falaq|An-Nas'.split('|');
 const ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>',ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>';
@@ -543,13 +543,14 @@ $('qToggle').addEventListener('click',()=>{if(!cur){playSurah($('recSel').value,
 function step(d){
  if(!cur){const n=((+$('surSel').value||1)-1+d+114)%114+1;$('surSel').value=String(n);store.set('sur',String(n));renderNow();return}
  if(cur.kind==='surah'){playSurah(cur.rec,((cur.n-1+d+114)%114)+1);return}
- const list=[...RADIOS.map(r=>[RB+r[0],'Quran radio · '+r[1]]),ATHKAR.morning.map((x,i)=>i?x:x),ATHKAR.evening];
+ const radUrl=id=>/^https?:/.test(id)?id:RB+id;
+ const list=[...RADIOS.map(r=>[radUrl(r[0]),'Quran radio · '+r[1]]),ATHKAR.morning.map((x,i)=>i?x:x),ATHKAR.evening];
  let i=list.findIndex(x=>x[0]===cur.url);i=(i+d+list.length)%list.length;playLive(list[i][0],list[i][1]);
 }
 $('qNextBtn').addEventListener('click',()=>step(1));
 $('qPrevBtn').addEventListener('click',()=>step(-1));
 $('playSurah').addEventListener('click',()=>playSurah($('recSel').value,+$('surSel').value));
-$('playRadio').addEventListener('click',()=>{const r=RADIOS.find(x=>x[0]===$('radSel').value)||RADIOS[0];playLive(RB+r[0],'Quran radio · '+r[1])});
+$('playRadio').addEventListener('click',()=>{const r=RADIOS.find(x=>x[0]===$('radSel').value)||RADIOS[0];playLive(/^https?:/.test(r[0])?r[0]:RB+r[0],'Quran radio · '+r[1])});
 $('playMorning').addEventListener('click',()=>playLive(...ATHKAR.morning));
 $('playEvening').addEventListener('click',()=>playLive(...ATHKAR.evening));
 $('qStop').addEventListener('click',qStopAll);
@@ -636,7 +637,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261207043041';
+const BUILD='20261207130803';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
