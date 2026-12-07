@@ -1,40 +1,17 @@
 {
- "updatedAt": "2026-12-06T10:38:33Z",
+ "updatedAt": "2026-12-07T10:20:11Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
    "ok": true,
    "note": "",
-   "checkedAt": "2026-12-06T10:38:33Z",
+   "checkedAt": "2026-12-07T10:20:11Z",
    "jumuah": [
     "12:00",
     "13:30"
    ],
    "days": {
-    "2026-12-05": {
-     "fajr": [
-      "05:40",
-      "06:10"
-     ],
-     "sunrise": "07:03",
-     "dhuhr": [
-      "11:42",
-      "13:10"
-     ],
-     "asr": [
-      "14:40",
-      "14:45"
-     ],
-     "maghrib": [
-      "16:21",
-      "16:22"
-     ],
-     "isha": [
-      "17:44",
-      "20:00"
-     ]
-    },
     "2026-12-06": {
      "fajr": [
       "05:41",
@@ -218,15 +195,38 @@
       "17:45",
       "20:00"
      ]
+    },
+    "2026-12-14": {
+     "fajr": [
+      "05:47",
+      "06:17"
+     ],
+     "sunrise": "07:10",
+     "dhuhr": [
+      "11:46",
+      "13:10"
+     ],
+     "asr": [
+      "14:40",
+      "14:45"
+     ],
+     "maghrib": [
+      "16:22",
+      "16:23"
+     ],
+     "isha": [
+      "17:45",
+      "20:00"
+     ]
     }
    }
   },
   "pic": {
    "name": "Palos Islamic Center",
    "source": "https://palosic.org/services/prayer/prayer-times/",
-   "ok": true,
-   "note": "",
-   "checkedAt": "2026-12-06T10:50:00Z",
+   "ok": false,
+   "note": "Couldn't read today's schedule from the Palos website; showing previously saved times.",
+   "checkedAt": "2026-12-07T10:20:11Z",
    "jumuah": [],
    "days": {
     "2026-12-03": {
@@ -949,35 +949,12 @@
    "source": "https://timing.athanplus.com/masjid/widgets/monthly?masjid_id=pQKM3ABE",
    "ok": true,
    "note": "",
-   "checkedAt": "2026-12-06T10:38:33Z",
+   "checkedAt": "2026-12-07T10:20:11Z",
    "jumuah": [
     "12:00",
     "13:30"
    ],
    "days": {
-    "2026-12-05": {
-     "fajr": [
-      "05:41",
-      "06:11"
-     ],
-     "sunrise": "07:03",
-     "dhuhr": [
-      "11:43",
-      "13:10"
-     ],
-     "asr": [
-      "14:41",
-      "15:00"
-     ],
-     "maghrib": [
-      "16:22",
-      "16:29"
-     ],
-     "isha": [
-      "17:44",
-      "20:00"
-     ]
-    },
     "2026-12-06": {
      "fajr": [
       "05:42",
@@ -1161,6 +1138,29 @@
       "17:45",
       "20:00"
      ]
+    },
+    "2026-12-14": {
+     "fajr": [
+      "05:48",
+      "06:18"
+     ],
+     "sunrise": "07:11",
+     "dhuhr": [
+      "11:47",
+      "13:10"
+     ],
+     "asr": [
+      "14:41",
+      "15:00"
+     ],
+     "maghrib": [
+      "16:22",
+      "16:29"
+     ],
+     "isha": [
+      "17:45",
+      "20:00"
+     ]
     }
    }
   },
@@ -1169,35 +1169,12 @@
    "source": "https://meccacenter.org/",
    "ok": true,
    "note": "",
-   "checkedAt": "2026-12-06T10:38:33Z",
+   "checkedAt": "2026-12-07T10:20:11Z",
    "jumuah": [
     "12:30",
     "13:50"
    ],
    "days": {
-    "2026-12-05": {
-     "fajr": [
-      "05:25",
-      "05:55"
-     ],
-     "sunrise": "07:03",
-     "dhuhr": [
-      "11:43",
-      "13:15"
-     ],
-     "asr": [
-      "14:40",
-      "14:45"
-     ],
-     "maghrib": [
-      "16:22",
-      "16:27"
-     ],
-     "isha": [
-      "17:44",
-      "20:00"
-     ]
-    },
     "2026-12-06": {
      "fajr": [
       "05:26",
