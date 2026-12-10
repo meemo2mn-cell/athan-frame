@@ -420,6 +420,10 @@ au.addEventListener('playing',()=>{audioPlaying=true;showMute(true)});au.addEven
 $('athMute').addEventListener('click',()=>{au.pause();showMute(false)});
 const AB='https://cdn.jsdelivr.net/gh/abodehq/Athan-MP3@master/Sounds/';
 const ATHANS=[
+ ['mecca_mulla','Makkah · Ali Ahmed Mulla (Masjid al-Haram)','https://dl2.islamweb.net/Audio3/Adan/1009.mp3'],
+ ['madinah_bukhari','Madinah · Essam Bukhari (Masjid an-Nabawi)','https://dl2.islamweb.net/Audio3/Adan/4005.mp3'],
+ ['cairo_basit','Cairo · Abdul Basit Abdul Samad','https://dl2.islamweb.net/Audio3/Adan/1026.mp3'],
+ ['cairo_husary','Cairo · Mahmoud Khalil Al-Husary','https://dl2.islamweb.net/Audio3/Adan/1030.mp3'],
  ['makkah','Makkah (Masjid al-Haram) · lower quality','Athan Makkah'],
  ['majed','Majed Al-Hamathani','Athan Majed Al-hamathani'],
  ['alafasy','Mishary Alafasy','Athan Mishary Alafasi'],
@@ -434,7 +438,7 @@ const ATHANS=[
  ['refaat','Muhammad Refaat (Egypt) · lower quality','Athan Mohammad Ref3at'],
  ['naina','Ahmed Naina (Egypt) · lower quality','Athan Ahmad Nuyne3'],
  ['fajr_chebae','Fajr athan · Malek Chebae','Athan Al-fajer - Malek chebae']
-].map(([id,n,f])=>[id,n,AB+encodeURIComponent(f)+'.mp3']);
+].map(([id,n,f])=>[id,n,/^https?:/.test(f)?f:AB+encodeURIComponent(f)+'.mp3']);
 const DEF_ATH='alafasy';
 let fileAth='',fileFaj='';
 function athanUrl(k){let v=k==='fajr'?(store.get('faj')||'same'):(store.get('ath')||DEF_ATH);if(v==='same')v=store.get('ath')||DEF_ATH;
@@ -637,7 +641,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261207130803';
+const BUILD='20261210224226';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
