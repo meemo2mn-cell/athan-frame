@@ -211,7 +211,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
 <div class="tv" id="tv" hidden role="dialog" aria-label="Live TV">
  <div class="tvbar">
   <button type="button" id="tvMakkah">Makkah</button><button type="button" id="tvMadinah">Madinah</button>
-  <span class="info" id="tvSrc"></span><span class="sp"></span>
+  <span class="info" id="tvSrc"></span><button type="button" id="tvNext">Next stream</button><span class="sp"></span>
   <span class="info" id="tvLeft"></span>
   <button type="button" id="tvClose">Back to athan frame</button>
  </div>
@@ -409,27 +409,30 @@ const TV_SRC={
  madinah:[{ch:'UCROKYPep-UuODNwyipe6JMw',label:'Official Sunnah TV'},{v:'N49rpEA5DiQ',label:'24/7 copy (not official)'}]
 };
 let tvEnd=0,tvWhich='makkah',tvIdx=0,tvPlayer=null,tvWatch=0,ytLoading=null;
-function ytReady(){if(window.YT&&YT.Player)return Promise.resolve();if(!ytLoading)ytLoading=new Promise(r=>{window.onYouTubeIframeAPIReady=r;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytLoading=null;$('tvMsg').textContent='Could not reach YouTube. Check the internet connection.'};document.head.appendChild(sc)});return ytLoading}
+function ytReady(){if(window.YT&&YT.Player)return Promise.resolve();if(!ytLoading)ytLoading=new Promise((r,rej)=>{setTimeout(()=>{if(!(window.YT&&YT.Player)){ytLoading=null;rej()}},15000);window.onYouTubeIframeAPIReady=r;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytLoading=null;rej()};document.head.appendChild(sc)});return ytLoading}
 function tvLoad(which,idx){
  tvWhich=which;tvIdx=idx||0;store.set('tvch',which);
  $('tvMakkah').classList.toggle('on',which==='makkah');$('tvMadinah').classList.toggle('on',which==='madinah');
- const list=TV_SRC[which];if(tvIdx>=list.length){$('tvMsg').textContent='No live stream is available right now. Try the other channel, or try again later.';$('tvMsg').style.display='flex';$('tvSrc').textContent='';return}
- const src=list[tvIdx];$('tvSrc').textContent=src.label;$('tvMsg').textContent='Loading…';$('tvMsg').style.display='flex';
- clearTimeout(tvWatch);try{tvPlayer&&tvPlayer.destroy()}catch(e){}tvPlayer=null;$('tvFrame').replaceWith(Object.assign(document.createElement('div'),{id:'tvFrame'}));
+ const list=TV_SRC[which];
+ clearTimeout(tvWatch);try{tvPlayer&&tvPlayer.destroy()}catch(e){}tvPlayer=null;
+ if(tvIdx>=list.length){$('tvFrame').replaceWith(Object.assign(document.createElement('div'),{id:'tvFrame'}));$('tvMsg').textContent='No live stream is available right now. Tap Next stream to start over, or try the other channel.';$('tvMsg').style.display='flex';$('tvSrc').textContent='';tvIdx=-1;return}
+ const src=list[tvIdx];$('tvSrc').textContent=src.label+' · stream '+(tvIdx+1)+' of '+list.length;$('tvMsg').textContent='Loading…';$('tvMsg').style.display='flex';
+ // the video shows straight away in YouTube's own player; the YouTube helper (if it loads) only adds automatic switching and sound
+ const f=document.createElement('iframe');
+ f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.setAttribute('allowfullscreen','');f.id='tvFrame';f.referrerPolicy='strict-origin-when-cross-origin';
+ const q='enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&origin='+encodeURIComponent(location.origin);
+ f.src=src.ch?'https://www.youtube.com/embed/live_stream?channel='+src.ch+'&'+q:'https://www.youtube.com/embed/'+src.v+'?'+q;
+ f.addEventListener('load',()=>{if(tvWhich===which&&tvIdx===idx)$('tvMsg').style.display='none'});
+ $('tvFrame').replaceWith(f);
+ const next=()=>{if(tvWhich===which&&tvIdx===idx&&!$('tv').hidden)tvLoad(which,idx+1)};
  ytReady().then(()=>{
-  if($('tv').hidden)return;
-  const host=$('tvFrame');const f=document.createElement('iframe');
-  f.allow='autoplay; encrypted-media; picture-in-picture';f.setAttribute('allowfullscreen','');f.id='tvFrame';
-  const q='enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&origin='+encodeURIComponent(location.origin);
-  f.src=src.ch?'https://www.youtube.com/embed/live_stream?channel='+src.ch+'&'+q:'https://www.youtube.com/embed/'+src.v+'?'+q;
-  host.replaceWith(f);
-  const next=()=>{if(tvWhich===which&&tvIdx===idx)tvLoad(which,idx+1)};
-  tvWatch=setTimeout(next,25000); // nothing playing after 25 s: try the next stream
-  tvPlayer=new YT.Player(f,{events:{
+  if(tvWhich!==which||tvIdx!==idx||$('tv').hidden)return;
+  tvWatch=setTimeout(next,30000); // nothing playing after 30 s: try the next stream
+  try{tvPlayer=new YT.Player(f,{events:{
    onError:()=>{clearTimeout(tvWatch);next()},
    onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){clearTimeout(tvWatch);$('tvMsg').style.display='none';try{e.target.unMute();e.target.setVolume(100)}catch(x){}}}
-  }});
- });
+  }})}catch(e){}
+ }).catch(()=>{});
 }
 function tvOpen(){
  if(!qa.paused)qPause('Paused for live TV');
@@ -634,6 +637,7 @@ function qpop(open){$('qpop').hidden=!open;$('quranBtn').setAttribute('aria-expa
 $('quranBtn').setAttribute('aria-expanded','false');
 $('tvBtn').addEventListener('click',e=>{e.stopPropagation();tvOpen()});
 $('tvClose').addEventListener('click',tvClose);
+$('tvNext').addEventListener('click',()=>tvLoad(tvWhich,tvIdx+1));
 $('tvMakkah').addEventListener('click',()=>tvLoad('makkah',0));
 $('tvMadinah').addEventListener('click',()=>tvLoad('madinah',0));
 $('quranBtn').addEventListener('click',e=>{e.stopPropagation();qpop($('qpop').hidden)});
@@ -705,7 +709,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261210232009';
+const BUILD='20261210232452';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
