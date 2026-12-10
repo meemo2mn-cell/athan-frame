@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Live TV test · Athan Frame</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;font:16px/1.4 system-ui,sans-serif;background:#0b3a2e;color:#f4efe3;padding:16px}
+  h1{font-size:20px;margin:0 0 4px}
+  p{margin:0 0 14px;color:#b9c8bd}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .card{background:rgba(244,239,227,.06);border:1px solid rgba(217,196,143,.4);border-radius:12px;padding:10px}
+  .card h2{font-size:15px;margin:0 0 2px;color:#d9c48f}
+  .card small{display:block;color:#b9c8bd;margin-bottom:8px}
+  .vid{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
+  .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .row{display:flex;gap:8px;margin-top:8px}
+  button{font:inherit;color:#06231c;background:#45c4b6;border:0;border-radius:999px;padding:8px 14px}
+</style>
+</head>
+<body>
+<h1>Live TV test</h1>
+<p>Test page only; the athan frame is not changed. Each window starts muted: tap the video, then the speaker icon, to hear it. Tell Claude which windows show moving video on your tablet.</p>
+<div class="grid">
+  <div class="card">
+    <h2>A. Makkah · official KSA Quran TV</h2>
+    <small>Whatever the official channel is streaming live now</small>
+    <div class="vid"><iframe id="a" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  </div>
+  <div class="card">
+    <h2>B. Makkah · official, fixed video</h2>
+    <small>Same channel, today's 24/7 live video</small>
+    <div class="vid"><iframe id="b" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  </div>
+  <div class="card">
+    <h2>C. Madinah · official Sunnah TV</h2>
+    <small>Blank or "unavailable" when the official channel isn't live</small>
+    <div class="vid"><iframe id="c" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  </div>
+  <div class="card">
+    <h2>D. Madinah · unofficial 24/7 copy</h2>
+    <small>A re-stream by another YouTube channel, for comparison</small>
+    <div class="vid"><iframe id="d" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  </div>
+</div>
+<div class="row"><button id="reload" type="button">Reload all</button></div>
+<script>
+const P='autoplay=1&mute=1&playsinline=1&rel=0';
+const SRC={
+  a:'https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&'+P,
+  b:'https://www.youtube.com/embed/IsJTAdC3-Jw?'+P,
+  c:'https://www.youtube.com/embed/live_stream?channel=UCROKYPep-UuODNwyipe6JMw&'+P,
+  d:'https://www.youtube.com/embed/N49rpEA5DiQ?'+P
+};
+function load(){for(const k in SRC)document.getElementById(k).src=SRC[k]}
+document.getElementById('reload').onclick=load;load();
+</script>
+</body>
+</html>
