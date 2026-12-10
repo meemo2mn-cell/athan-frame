@@ -215,7 +215,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
   <span class="info" id="tvLeft"></span>
   <button type="button" id="tvClose">Back to athan frame</button>
  </div>
- <div class="tvbody"><div id="tvFrame"></div><div class="tvmsg" id="tvMsg">Loading…</div></div>
+ <div class="tvbody" id="tvBody"><div id="tvFrame"></div><div class="tvmsg" id="tvMsg">Loading…</div></div>
 </div>
 <div class="qpop" id="qpop" hidden role="dialog" aria-label="Quran player">
  <div class="qhead"><h2>Quran</h2><button class="btn" id="qClose" type="button">Close</button></div>
@@ -409,13 +409,14 @@ const TV_SRC={
  madinah:[{ch:'UCROKYPep-UuODNwyipe6JMw',label:'Official Sunnah TV'},{v:'N49rpEA5DiQ',label:'24/7 copy (not official)'}]
 };
 let tvEnd=0,tvWhich='makkah',tvIdx=0,tvPlayer=null,tvWatch=0,ytLoading=null;
+function tvDrop(){clearTimeout(tvWatch);const p=tvPlayer;tvPlayer=null;try{p&&p.destroy()}catch(e){}$('tvBody').querySelectorAll('iframe,#tvFrame').forEach(x=>x.remove())}
+function tvPut(el){tvDrop();$('tvBody').prepend(el)}
 function ytReady(){if(window.YT&&YT.Player)return Promise.resolve();if(!ytLoading)ytLoading=new Promise((r,rej)=>{setTimeout(()=>{if(!(window.YT&&YT.Player)){ytLoading=null;rej()}},15000);window.onYouTubeIframeAPIReady=r;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytLoading=null;rej()};document.head.appendChild(sc)});return ytLoading}
 function tvLoad(which,idx){
  tvWhich=which;tvIdx=idx||0;store.set('tvch',which);
  $('tvMakkah').classList.toggle('on',which==='makkah');$('tvMadinah').classList.toggle('on',which==='madinah');
  const list=TV_SRC[which];
- clearTimeout(tvWatch);try{tvPlayer&&tvPlayer.destroy()}catch(e){}tvPlayer=null;
- if(tvIdx>=list.length){$('tvFrame').replaceWith(Object.assign(document.createElement('div'),{id:'tvFrame'}));$('tvMsg').textContent='No live stream is available right now. Tap Next stream to start over, or try the other channel.';$('tvMsg').style.display='flex';$('tvSrc').textContent='';tvIdx=-1;return}
+ if(tvIdx>=list.length){tvDrop();$('tvMsg').textContent='No live stream is available right now. Tap Next stream to start over, or try the other channel.';$('tvMsg').style.display='flex';$('tvSrc').textContent='';tvIdx=-1;return}
  const src=list[tvIdx];$('tvSrc').textContent=src.label+' · stream '+(tvIdx+1)+' of '+list.length;$('tvMsg').textContent='Loading…';$('tvMsg').style.display='flex';
  // the video shows straight away in YouTube's own player; the YouTube helper (if it loads) only adds automatic switching and sound
  const f=document.createElement('iframe');
@@ -423,7 +424,7 @@ function tvLoad(which,idx){
  const q='enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&origin='+encodeURIComponent(location.origin);
  f.src=src.ch?'https://www.youtube.com/embed/live_stream?channel='+src.ch+'&'+q:'https://www.youtube.com/embed/'+src.v+'?'+q;
  f.addEventListener('load',()=>{if(tvWhich===which&&tvIdx===idx)$('tvMsg').style.display='none'});
- $('tvFrame').replaceWith(f);
+ tvPut(f);
  const next=()=>{if(tvWhich===which&&tvIdx===idx&&!$('tv').hidden)tvLoad(which,idx+1)};
  ytReady().then(()=>{
   if(tvWhich!==which||tvIdx!==idx||$('tv').hidden)return;
@@ -439,7 +440,7 @@ function tvOpen(){
  $('panel').hidden=true;qpop(false);$('tv').hidden=false;tvEnd=Date.now()+TV_MAX;
  tvLoad(store.get('tvch')||'makkah',0);tvTick();
 }
-function tvClose(){clearTimeout(tvWatch);try{tvPlayer&&tvPlayer.destroy()}catch(e){}tvPlayer=null;$('tvFrame').replaceWith(Object.assign(document.createElement('div'),{id:'tvFrame'}));$('tv').hidden=true;tvEnd=0}
+function tvClose(){$('tv').hidden=true;tvEnd=0;try{tvDrop()}catch(e){}}
 function tvTick(){if($('tv').hidden)return;const left=tvEnd-Date.now();if(left<=0){tvClose();return}
  const tm=Math.ceil(left/60e3),h=Math.floor(tm/60),m=tm%60;$('tvLeft').textContent='Back to the athan frame in '+(h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')}
 setInterval(tvTick,30e3);
@@ -709,7 +710,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261210232452';
+const BUILD='20261210232725';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
