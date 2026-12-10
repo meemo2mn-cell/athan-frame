@@ -485,7 +485,9 @@ $('athMute').addEventListener('click',()=>{au.pause();showMute(false)});
 const AB='https://cdn.jsdelivr.net/gh/abodehq/Athan-MP3@master/Sounds/';
 const ATHANS=[
  ['mecca_mulla','Makkah · Ali Ahmed Mulla (Masjid al-Haram)','https://dl2.islamweb.net/Audio3/Adan/1009.mp3'],
- ['madinah_bukhari','Madinah · Essam Bukhari (Masjid an-Nabawi)','https://dl2.islamweb.net/Audio3/Adan/4005.mp3'],
+ ['madinah_1','Madinah (Masjid an-Nabawi) · recording 1','https://dl2.islamweb.net/Audio3/Adan/1013.mp3'],
+ ['madinah_2','Madinah (Masjid an-Nabawi) · recording 2','https://dl2.islamweb.net/Audio3/Adan/4006.mp3'],
+ ['madinah_bukhari','Madinah Fajr athan · Essam Bukhari','https://dl2.islamweb.net/Audio3/Adan/4005.mp3'],
  ['cairo_basit','Cairo · Abdul Basit Abdul Samad','https://dl2.islamweb.net/Audio3/Adan/1026.mp3'],
  ['cairo_husary','Cairo · Mahmoud Khalil Al-Husary','https://dl2.islamweb.net/Audio3/Adan/1030.mp3'],
  ['makkah','Makkah (Masjid al-Haram) · lower quality','Athan Makkah'],
@@ -710,7 +712,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261210232725';
+const BUILD='20261210235040';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
