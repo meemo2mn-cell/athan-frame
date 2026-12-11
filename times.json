@@ -4,9 +4,9 @@
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
-   "ok": false,
-   "note": "Homepage prayer table did not load this run (only the monthly PDF, which has no iqamah times); kept saved times, whose athan times match the PDF through Dec 17.",
-   "checkedAt": "2026-12-11T10:21:12Z",
+   "ok": true,
+   "note": "",
+   "checkedAt": "2026-12-11T13:05:00Z",
    "jumuah": [
     "12:00",
     "13:30"
@@ -196,14 +196,15 @@
       "20:00"
      ]
     }
-   }
+   },
+   "lastOk": "2026-12-11T13:05:00Z"
   },
   "pic": {
    "name": "Palos Islamic Center",
    "source": "https://palosic.org/services/prayer/prayer-times/",
-   "ok": false,
-   "note": "Prayer schedule grid did not load (still 'Loading...'); kept saved times.",
-   "checkedAt": "2026-12-11T10:21:12Z",
+   "ok": true,
+   "note": "",
+   "checkedAt": "2026-12-11T13:05:00Z",
    "jumuah": [],
    "days": {
     "2026-12-10": {
@@ -712,7 +713,8 @@
       "19:00"
      ]
     }
-   }
+   },
+   "lastOk": "2026-12-11T13:05:00Z"
   },
   "mf": {
    "name": "Mosque Foundation",
@@ -932,7 +934,8 @@
       "20:00"
      ]
     }
-   }
+   },
+   "lastOk": "2026-12-11T10:21:12Z"
   },
   "mecca": {
    "name": "The Mecca Center",
@@ -1037,7 +1040,8 @@
       "20:00"
      ]
     }
-   }
+   },
+   "lastOk": "2026-12-11T10:21:12Z"
   }
  }
 }

@@ -332,11 +332,15 @@ function health(m){
  if(dbOk===null)return {ok:true,why:'Loading…'};
  const doc=data[m.id];
  if(!doc)return {ok:false,why:'No schedule has been loaded yet.'};
- if(doc.ok===false)return {ok:false,why:'Last update failed'+(typeof doc.note==='string'&&doc.note?': '+doc.note:'.')};
+ // Warn only when it matters: today's times are missing, or the masjid's website hasn't been
+ // confirmed for 3 days. One failed check (a slow website at 4 AM) keeps using the times the
+ // masjid already posted, and is shown only in Settings.
  if(!(doc.days&&doc.days[dkey(now())]))return {ok:false,why:"Today's times are missing."};
- const c=Date.parse(doc.checkedAt);
- if(!c||Date.now()-c>36*3600e3)return {ok:false,why:'Not checked since '+(c?new Date(c).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—')+'.'};
- return {ok:true,why:'Up to date, checked '+new Date(c).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+ const when=x=>new Date(x).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ const good=Date.parse(doc.lastOk||(doc.ok!==false?doc.checkedAt:''))||0;
+ if(!good||Date.now()-good>72*3600e3)return {ok:false,why:"Couldn't confirm with the masjid's website since "+(good?when(good):'—')+(doc.note?' ('+doc.note+')':'.')};
+ if(doc.ok===false)return {ok:true,why:'Using the times the masjid posted (confirmed '+when(good)+'). Latest check did not load the website.'};
+ return {ok:true,why:'Up to date, checked '+when(good)};
 }
 
 function renderChips(){
@@ -712,7 +716,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261210235040';
+const BUILD='20261211125552';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
