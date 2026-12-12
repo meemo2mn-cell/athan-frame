@@ -210,7 +210,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
 
 <div class="tv" id="tv" hidden role="dialog" aria-label="Live TV">
  <div class="tvbar">
-  <button type="button" id="tvMakkah">Makkah</button><button type="button" id="tvMadinah">Madinah</button>
+  <button type="button" id="tvMakkah">Makkah</button><button type="button" id="tvMadinah">Madinah</button><button type="button" id="tvCairo">Cairo</button>
   <span class="info" id="tvSrc"></span><button type="button" id="tvNext">Next stream</button><span class="sp"></span>
   <span class="info" id="tvLeft"></span>
   <button type="button" id="tvClose">Back to athan frame</button>
@@ -409,8 +409,9 @@ function renderHadith(t){
 // Closes by itself after 4 hours, and 1 minute before any athan so the athan is never missed.
 const TV_MAX=4*3600e3;
 const TV_SRC={
- makkah:[{ch:'UCos52azQNBgW63_9uDJoPDA',label:'Official KSA Quran TV'},{v:'IsJTAdC3-Jw',label:'Official KSA Quran TV'},{v:'KyF7aamDwZM',label:'24/7 copy (not official)'},{v:'Nz97osMb5qo',label:'24/7 copy (not official)'},{v:'qqpJrPgYf0A',label:'24/7 copy (not official)'}],
- madinah:[{ch:'UCROKYPep-UuODNwyipe6JMw',label:'Official Sunnah TV'},{v:'N49rpEA5DiQ',label:'24/7 copy (not official)'}]
+ makkah:[{ch:'UCos52azQNBgW63_9uDJoPDA',label:'Official KSA Quran TV'},{v:'IsJTAdC3-Jw',label:'Official KSA Quran TV'},{v:'KyF7aamDwZM',label:'24/7 copy (not official)'},{v:'Nz97osMb5qo',label:'24/7 copy (not official)'},{v:'qqpJrPgYf0A',label:'24/7 copy (not official)'},{v:'jfn3cHP6yJY',label:'24/7 copy (not official)'}],
+ madinah:[{ch:'UCROKYPep-UuODNwyipe6JMw',label:'Official Sunnah TV'},{v:'N49rpEA5DiQ',label:'24/7 copy (not official)'},{v:'IvsWLohtYoQ',label:'24/7 copy (not official)'},{v:'pHQLWBQPBCE',label:'24/7 copy (not official)'},{v:'TcH6jel3ubk',label:'24/7 copy (not official)'}],
+ cairo:[{v:'EePntoJmQNc',label:'Quran Radio from Cairo (video stream)'},{v:'3WTawHWq5Vc',label:'Quran Radio from Cairo (video stream)'},{v:'ku6K06NEtv0',label:'Quran Radio from Cairo (video stream)'},{v:'gPq6BpwjzAc',label:'Quran Radio from Cairo (video stream)'}]
 };
 let tvEnd=0,tvWhich='makkah',tvIdx=0,tvPlayer=null,tvWatch=0,ytLoading=null;
 function tvDrop(){clearTimeout(tvWatch);const p=tvPlayer;tvPlayer=null;try{p&&p.destroy()}catch(e){}$('tvBody').querySelectorAll('iframe,#tvFrame').forEach(x=>x.remove())}
@@ -418,7 +419,7 @@ function tvPut(el){tvDrop();$('tvBody').prepend(el)}
 function ytReady(){if(window.YT&&YT.Player)return Promise.resolve();if(!ytLoading)ytLoading=new Promise((r,rej)=>{setTimeout(()=>{if(!(window.YT&&YT.Player)){ytLoading=null;rej()}},15000);window.onYouTubeIframeAPIReady=r;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytLoading=null;rej()};document.head.appendChild(sc)});return ytLoading}
 function tvLoad(which,idx){
  tvWhich=which;tvIdx=idx||0;store.set('tvch',which);
- $('tvMakkah').classList.toggle('on',which==='makkah');$('tvMadinah').classList.toggle('on',which==='madinah');
+ $('tvMakkah').classList.toggle('on',which==='makkah');$('tvMadinah').classList.toggle('on',which==='madinah');$('tvCairo').classList.toggle('on',which==='cairo');
  const list=TV_SRC[which];
  if(tvIdx>=list.length){tvDrop();$('tvMsg').textContent='No live stream is available right now. Tap Next stream to start over, or try the other channel.';$('tvMsg').style.display='flex';$('tvSrc').textContent='';tvIdx=-1;return}
  const src=list[tvIdx];$('tvSrc').textContent=src.label+' · stream '+(tvIdx+1)+' of '+list.length;$('tvMsg').textContent='Loading…';$('tvMsg').style.display='flex';
@@ -647,6 +648,7 @@ $('tvClose').addEventListener('click',tvClose);
 $('tvNext').addEventListener('click',()=>tvLoad(tvWhich,tvIdx+1));
 $('tvMakkah').addEventListener('click',()=>tvLoad('makkah',0));
 $('tvMadinah').addEventListener('click',()=>tvLoad('madinah',0));
+$('tvCairo').addEventListener('click',()=>tvLoad('cairo',0));
 $('quranBtn').addEventListener('click',e=>{e.stopPropagation();qpop($('qpop').hidden)});
 $('qClose').addEventListener('click',()=>qpop(false));
 document.addEventListener('click',e=>{if(!$('qpop').hidden&&!$('qpop').contains(e.target)&&!$('qnow').contains(e.target))qpop(false)});
@@ -716,7 +718,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261211125552';
+const BUILD='20261212151416';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
