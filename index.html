@@ -129,6 +129,10 @@ footer{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-be
 .tvbar button{font:600 15px "Hanken Grotesk",sans-serif;border:1px solid rgba(244,239,227,.25);background:transparent;color:#f4efe3;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
 .tvbar button.on{background:#45c4b6;color:#06231c;border-color:#45c4b6}
 .tvbar .sp{flex:1}
+.tvbar .tvvol{display:flex;align-items:center;gap:8px}
+.tvbar .tvvol input{width:clamp(80px,11vw,150px);accent-color:#45c4b6}
+.tvbar #tvMute{min-width:44px;padding:0 10px}
+.tvbar #tvMute svg{width:22px;height:22px;display:block}
 .tvbar .info{font-weight:400;color:#b9c8bd;font-size:14px}
 .tvbar #tvClose{background:#d9c48f;color:#1d1a10;border-color:#d9c48f}
 .tvbody{position:relative;flex:1}
@@ -212,6 +216,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
  <div class="tvbar">
   <button type="button" id="tvMakkah">Makkah</button><button type="button" id="tvMadinah">Madinah</button><button type="button" id="tvCairo">Cairo</button>
   <span class="info" id="tvSrc"></span><button type="button" id="tvNext">Next stream</button><span class="sp"></span>
+  <span class="tvvol"><button type="button" id="tvMute" aria-label="Mute TV"></button><input type="range" id="tvVol" min="0" max="100" step="5" aria-label="TV volume"></span>
   <span class="info" id="tvLeft"></span>
   <button type="button" id="tvClose">Back to athan frame</button>
  </div>
@@ -436,10 +441,16 @@ function tvLoad(which,idx){
   tvWatch=setTimeout(next,30000); // nothing playing after 30 s: try the next stream
   try{tvPlayer=new YT.Player(f,{events:{
    onError:()=>{clearTimeout(tvWatch);next()},
-   onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){clearTimeout(tvWatch);$('tvMsg').style.display='none';try{e.target.unMute();e.target.setVolume(100)}catch(x){}}}
+   onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){clearTimeout(tvWatch);$('tvMsg').style.display='none';tvApplyVol(e.target)}}
   }})}catch(e){}
  }).catch(()=>{});
 }
+const SPK_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SPK_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function tvVolNow(){const v=+(store.get('tvvol')||80);return isNaN(v)?80:v}
+function tvMuted(){return store.get('tvmute')==='1'}
+function tvVolUI(){$('tvVol').value=tvVolNow();const m=tvMuted()||tvVolNow()===0;$('tvMute').innerHTML=m?SPK_OFF:SPK_ON;$('tvMute').setAttribute('aria-label',m?'Turn TV sound on':'Mute TV')}
+function tvApplyVol(p){p=p||tvPlayer;if(!p)return;try{p.setVolume(tvVolNow());if(tvMuted()||tvVolNow()===0)p.mute();else p.unMute()}catch(e){}}
 function tvOpen(){
  if(!qa.paused)qPause('Paused for live TV');
  $('panel').hidden=true;qpop(false);$('tv').hidden=false;tvEnd=Date.now()+TV_MAX;
@@ -447,7 +458,7 @@ function tvOpen(){
 }
 function tvClose(){$('tv').hidden=true;tvEnd=0;try{tvDrop()}catch(e){}}
 function tvTick(){if($('tv').hidden)return;const left=tvEnd-Date.now();if(left<=0){tvClose();return}
- const tm=Math.ceil(left/60e3),h=Math.floor(tm/60),m=tm%60;$('tvLeft').textContent='Back to the athan frame in '+(h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')}
+ const tm=Math.ceil(left/60e3),h=Math.floor(tm/60),m=tm%60;$('tvLeft').textContent='Returns in '+(h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')}
 setInterval(tvTick,30e3);
 function tick(force){
  if(force)lastBoardKey='';
@@ -649,6 +660,9 @@ $('tvNext').addEventListener('click',()=>tvLoad(tvWhich,tvIdx+1));
 $('tvMakkah').addEventListener('click',()=>tvLoad('makkah',0));
 $('tvMadinah').addEventListener('click',()=>tvLoad('madinah',0));
 $('tvCairo').addEventListener('click',()=>tvLoad('cairo',0));
+$('tvVol').addEventListener('input',()=>{store.set('tvvol',$('tvVol').value);if(+$('tvVol').value>0)store.set('tvmute','0');tvVolUI();tvApplyVol()});
+$('tvMute').addEventListener('click',()=>{if(tvMuted()||tvVolNow()===0){store.set('tvmute','0');if(tvVolNow()===0)store.set('tvvol','50')}else store.set('tvmute','1');tvVolUI();tvApplyVol()});
+tvVolUI();
 $('quranBtn').addEventListener('click',e=>{e.stopPropagation();qpop($('qpop').hidden)});
 $('qClose').addEventListener('click',()=>qpop(false));
 document.addEventListener('click',e=>{if(!$('qpop').hidden&&!$('qpop').contains(e.target)&&!$('qnow').contains(e.target))qpop(false)});
@@ -718,7 +732,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261212151416';
+const BUILD='20261213143026';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
