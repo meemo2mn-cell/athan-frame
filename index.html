@@ -411,14 +411,14 @@ function renderHadith(t){
  $('hAr').textContent=h[0];$('hEn').textContent='\u201c'+h[1]+'\u201d';$('hRef').textContent=h[2];
 }
 // ---- Live TV: Makkah / Madinah. Official channel first, 24/7 copies as backup.
-// Closes by itself after 4 hours, and 1 minute before any athan so the athan is never missed.
-const TV_MAX=4*3600e3;
+// Closes by itself 1 minute before any athan so the athan is never missed.
+let tvNext=null,tvNextName='';
 const TV_SRC={
  makkah:[{ch:'UCos52azQNBgW63_9uDJoPDA',label:'Official KSA Quran TV'},{v:'IsJTAdC3-Jw',label:'Official KSA Quran TV'},{v:'KyF7aamDwZM',label:'24/7 copy (not official)'},{v:'Nz97osMb5qo',label:'24/7 copy (not official)'},{v:'qqpJrPgYf0A',label:'24/7 copy (not official)'},{v:'jfn3cHP6yJY',label:'24/7 copy (not official)'}],
  madinah:[{ch:'UCROKYPep-UuODNwyipe6JMw',label:'Official Sunnah TV'},{v:'N49rpEA5DiQ',label:'24/7 copy (not official)'},{v:'IvsWLohtYoQ',label:'24/7 copy (not official)'},{v:'pHQLWBQPBCE',label:'24/7 copy (not official)'},{v:'TcH6jel3ubk',label:'24/7 copy (not official)'}],
  cairo:[{v:'EePntoJmQNc',label:'Quran Radio from Cairo (video stream)'},{v:'3WTawHWq5Vc',label:'Quran Radio from Cairo (video stream)'},{v:'ku6K06NEtv0',label:'Quran Radio from Cairo (video stream)'},{v:'gPq6BpwjzAc',label:'Quran Radio from Cairo (video stream)'}]
 };
-let tvEnd=0,tvWhich='makkah',tvIdx=0,tvPlayer=null,tvWatch=0,ytLoading=null;
+let tvWhich='makkah',tvIdx=0,tvPlayer=null,tvWatch=0,ytLoading=null;
 function tvDrop(){clearTimeout(tvWatch);const p=tvPlayer;tvPlayer=null;try{p&&p.destroy()}catch(e){}$('tvBody').querySelectorAll('iframe,#tvFrame').forEach(x=>x.remove())}
 function tvPut(el){tvDrop();$('tvBody').prepend(el)}
 function ytReady(){if(window.YT&&YT.Player)return Promise.resolve();if(!ytLoading)ytLoading=new Promise((r,rej)=>{setTimeout(()=>{if(!(window.YT&&YT.Player)){ytLoading=null;rej()}},15000);window.onYouTubeIframeAPIReady=r;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytLoading=null;rej()};document.head.appendChild(sc)});return ytLoading}
@@ -453,12 +453,12 @@ function tvVolUI(){$('tvVol').value=tvVolNow();const m=tvMuted()||tvVolNow()===0
 function tvApplyVol(p){p=p||tvPlayer;if(!p)return;try{p.setVolume(tvVolNow());if(tvMuted()||tvVolNow()===0)p.mute();else p.unMute()}catch(e){}}
 function tvOpen(){
  if(!qa.paused)qPause('Paused for live TV');
- $('panel').hidden=true;qpop(false);$('tv').hidden=false;tvEnd=Date.now()+TV_MAX;
+ $('panel').hidden=true;qpop(false);$('tv').hidden=false;
  tvLoad(store.get('tvch')||'makkah',0);tvTick();
 }
-function tvClose(){$('tv').hidden=true;tvEnd=0;try{tvDrop()}catch(e){}}
-function tvTick(){if($('tv').hidden)return;const left=tvEnd-Date.now();if(left<=0){tvClose();return}
- const tm=Math.ceil(left/60e3),h=Math.floor(tm/60),m=tm%60;$('tvLeft').textContent='Returns in '+(h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')}
+function tvClose(){$('tv').hidden=true;try{tvDrop()}catch(e){}}
+function tvTick(){if($('tv').hidden)return;
+ $('tvLeft').textContent=tvNext?'Returns at '+fmt(new Date(+tvNext-60e3))+' for '+tvNextName:''}
 setInterval(tvTick,30e3);
 function tick(force){
  if(force)lastBoardKey='';
@@ -487,6 +487,7 @@ function tick(force){
  // athan trigger: within 60 s after athan time
  for(const [k] of FIVE){const a=today[k].a;const id=sel+dkey(t)+k;if(a&&t>=a&&t-a<60e3&&!played.has(id)){played.add(id);playAthan(k)}}
  if(!qa.paused&&nxtTime&&nxtTime-t>0&&nxtTime-t<60e3){qPause('Paused for the athan')}
+ tvNext=nxtTime;tvNextName=nxtName;
  if(!$('tv').hidden&&nxtTime&&nxtTime-t>0&&nxtTime-t<60e3)tvClose();
  qSchedule(t);
  applySkin(t,today);renderHadith(t);
@@ -732,7 +733,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261213143026';
+const BUILD='20261213143419';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
