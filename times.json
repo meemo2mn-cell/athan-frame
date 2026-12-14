@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14T10:16:20Z",
+ "updatedAt": "2026-12-14T19:15:22Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
@@ -226,8 +226,8 @@
    "name": "Palos Islamic Center",
    "source": "https://palosic.org/services/prayer/prayer-times/",
    "ok": false,
-   "note": "Prayer times page loads its times by script and could not be read this run (no browser available); showing previously saved times.",
-   "checkedAt": "2026-12-14T10:16:20Z",
+   "note": "Prayer times page loads its times by script and could not be read on the retry run (no browser available and the site is not reachable from here); showing previously saved times.",
+   "checkedAt": "2026-12-14T19:15:22Z",
    "jumuah": [],
    "days": {
     "2026-12-13": {
