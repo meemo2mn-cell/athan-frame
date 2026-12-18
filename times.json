@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-17T19:11:03Z",
+ "updatedAt": "2026-12-18T10:15:36Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
-   "ok": true,
-   "note": "",
-   "checkedAt": "2026-12-17T10:16:14Z",
+   "ok": false,
+   "note": "Couldn't load the website this run (no browser access, and the site is blocked from this cloud session). Using the saved times.",
+   "checkedAt": "2026-12-18T10:15:36Z",
    "jumuah": [
     "12:00",
     "13:30"
@@ -674,9 +674,9 @@
   "mf": {
    "name": "Mosque Foundation",
    "source": "https://timing.athanplus.com/masjid/widgets/monthly?masjid_id=pQKM3ABE",
-   "ok": true,
-   "note": "",
-   "checkedAt": "2026-12-17T10:16:14Z",
+   "ok": false,
+   "note": "Couldn't load the website this run (no browser access, and the site is blocked from this cloud session). Using the saved times.",
+   "checkedAt": "2026-12-18T10:15:36Z",
    "jumuah": [
     "12:00",
     "13:30"
@@ -895,9 +895,9 @@
   "mecca": {
    "name": "The Mecca Center",
    "source": "https://meccacenter.org/",
-   "ok": true,
-   "note": "",
-   "checkedAt": "2026-12-17T10:16:14Z",
+   "ok": false,
+   "note": "Couldn't load the website this run (no browser access, and the site is blocked from this cloud session). Using the saved times.",
+   "checkedAt": "2026-12-18T10:15:36Z",
    "jumuah": [
     "12:00",
     "13:30"
