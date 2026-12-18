@@ -225,9 +225,9 @@
   "pic": {
    "name": "Palos Islamic Center",
    "source": "https://palosic.org/services/prayer/prayer-times/",
-   "ok": false,
-   "note": "Couldn't read the Palos Islamic Center schedule this run (its times only load by script and no browser was available); showing previously saved times.",
-   "checkedAt": "2026-12-17T19:11:03Z",
+   "ok": true,
+   "note": "",
+   "checkedAt": "2026-12-18T00:30:00Z",
    "jumuah": [],
    "days": {
     "2026-12-16": {
@@ -597,9 +597,79 @@
       "17:54",
       "19:00"
      ]
+    },
+    "2026-12-13": {
+     "fajr": [
+      "05:47",
+      "06:17"
+     ],
+     "sunrise": "07:10",
+     "dhuhr": [
+      "11:46",
+      "13:10"
+     ],
+     "asr": [
+      "14:41",
+      "14:48"
+     ],
+     "maghrib": [
+      "16:22",
+      "16:29"
+     ],
+     "isha": [
+      "17:45",
+      "19:00"
+     ]
+    },
+    "2026-12-14": {
+     "fajr": [
+      "05:48",
+      "06:18"
+     ],
+     "sunrise": "07:11",
+     "dhuhr": [
+      "11:47",
+      "13:10"
+     ],
+     "asr": [
+      "14:41",
+      "14:48"
+     ],
+     "maghrib": [
+      "16:22",
+      "16:29"
+     ],
+     "isha": [
+      "17:45",
+      "19:00"
+     ]
+    },
+    "2026-12-15": {
+     "fajr": [
+      "05:49",
+      "06:19"
+     ],
+     "sunrise": "07:11",
+     "dhuhr": [
+      "11:47",
+      "13:10"
+     ],
+     "asr": [
+      "14:41",
+      "14:48"
+     ],
+     "maghrib": [
+      "16:22",
+      "16:29"
+     ],
+     "isha": [
+      "17:45",
+      "19:00"
+     ]
     }
    },
-   "lastOk": "2026-12-12T19:17:12Z"
+   "lastOk": "2026-12-18T00:30:00Z",
+   "confirmedThrough": "2026-12-31"
   },
   "mf": {
    "name": "Mosque Foundation",
