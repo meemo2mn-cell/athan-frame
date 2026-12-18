@@ -1,7 +1,0 @@
-<!DOCTYPE html><html><body style="font:20px sans-serif"><div id="o"></div><script>
-const U='https://commons.wikimedia.org/wiki/Special:FilePath/FullMoon2010.jpg?width=500';
-const T='https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/FullMoon2010.jpg/500px-FullMoon2010.jpg';
-const tests=[['plain FilePath',U,{}],['noref FilePath',U,{referrerPolicy:'no-referrer'}],['cors FilePath',U,{crossOrigin:'anonymous'}],['cors+noref FilePath',U,{crossOrigin:'anonymous',referrerPolicy:'no-referrer'}],['plain upload thumb',T,{}],['noref upload thumb',T,{referrerPolicy:'no-referrer'}],['cors+noref upload',T,{crossOrigin:'anonymous',referrerPolicy:'no-referrer'}]];
-for(const [n,u,o] of tests){const im=new Image();Object.assign(im,o);im.onload=()=>log(n+': OK '+im.naturalWidth);im.onerror=()=>log(n+': FAIL');im.src=u+(u.includes('?')?'&':'?')+'r='+Math.random()}
-function log(s){const d=document.createElement('div');d.textContent=s;o.appendChild(d)}
-</script></body></html>

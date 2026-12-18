@@ -458,7 +458,7 @@ function moonPhase(t){const d=jd2000(t);let el=((moonLonLat(d).l-sunLon(d))/RAD)
  return {el,frac,waxing:el<180,name:n}}
 function nextCross(fn,t,up){let p=fn(t).alt;for(let i=1;i<=24*6;i++){const u=new Date(+t+i*6e5),a=fn(u).alt;if(up?(p<0&&a>=0):(p>=0&&a<0)){return new Date(+t+(i-1)*6e5+6e5*Math.abs(p)/(Math.abs(p)+Math.abs(a)))}p=a}return null}
 
-let moonImg=null;function getMoon(){if(!moonImg){moonImg=new Image();moonImg.onload=()=>{lastMoonDraw=0};moonImg.src=photoUrl('FullMoon2010.jpg').replace('1920','500')}return moonImg}
+let moonImg=null;function getMoon(){if(!moonImg){moonImg=new Image();moonImg.onload=()=>{lastMoonDraw=0;lastWidget=0};moonImg.src=photoUrl('FullMoon2010.jpg').replace('1920','500')}return moonImg}
 // draw the real moon photo with tonight's phase; lit side turned toward the sun
 function drawMoon(ctx,cx,cy,r,ph,ang,glow){
  ctx.save();ctx.translate(cx,cy);
@@ -476,7 +476,7 @@ function drawMoon(ctx,cx,cy,r,ph,ang,glow){
 function moonAngle(t,mp,sp){// direction from moon to sun, projected onto the sky (facing south)
  const x=a=>(a.az-180),y=a=>a.alt;return Math.atan2(-(y(sp)-y(mp)),x(sp)-x(mp))}
 
-let photoSlot='',photoCur=null,photoLayer=0,lastMoonDraw=0,lastWidget=0;
+let photoFail=0,photoSlot='',photoCur=null,photoLayer=0,lastMoonDraw=0,lastWidget=0;
 function slotFor(t,td){
  if(!td)return sunPos(t).alt>0?'midday':'night';
  const m=60e3,F=td.fajr.a,S=td.sunrise.a,D=td.dhuhr.a,A=td.asr.a,M=td.maghrib.a;
@@ -490,10 +490,11 @@ function slotFor(t,td){
 }
 function photoUpdate(t,td){
  const slot=slotFor(t,td),list=PHOTOS[slot],p=list[Math.floor((+t-t.getTimezoneOffset()*6e4)/864e5)%list.length];
+ if(photoFail&&Date.now()-photoFail>3e5){photoFail=0;photoCur=null}
  if(p!==photoCur&&photoSlot!==slot+'…'){
   photoSlot=slot+'…';const im=new Image();
   im.onload=()=>{photoLayer^=1;const on=$(photoLayer?'pbB':'pbA'),off=$(photoLayer?'pbA':'pbB');on.style.backgroundImage='url("'+im.src+'")';on.classList.add('on');off.classList.remove('on');photoCur=p;photoSlot=slot;lastMoonDraw=0;$('pcred').textContent=p.c};
-  im.onerror=()=>{photoSlot=slot;photoCur=p};
+  im.onerror=()=>{photoSlot=slot;photoCur=p;photoFail=Date.now()};
   im.src=photoUrl(p.f);
  }
  if(Date.now()-lastMoonDraw>60e3)drawSkyMoon(t);
@@ -876,7 +877,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261218010018';
+const BUILD='20261218010329';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
