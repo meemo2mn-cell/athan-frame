@@ -19,6 +19,25 @@ html[data-skin=night]{--bg:#0e1a2e;--bg2:#070f1d;--hi:#1a2c4a;--ink:#eef2f7;--mu
 html[data-skin=marble]{color-scheme:light;--bg:#f5f0e6;--bg2:#e7ddca;--hi:#fffdf8;--ink:#1d3b33;--mute:#5f6f69;--tile:#1f7a66;--onTile:#ffffff;--gold:#9a7a33;--warn:#c2410c;--lineRGB:29,59,51;--row:rgba(29,59,51,.06);--panel:#fbf8f1;--field:#ffffff}
 html[data-skin=terra]{--bg:#4a1f1a;--bg2:#2c110e;--hi:#6a2b22;--ink:#f6ead6;--mute:#dcc5a8;--tile:#4fa3c2;--onTile:#0b1f28;--gold:#e2b866;--lineRGB:246,234,214;--row:rgba(246,234,214,.07);--panel:#3a1813;--field:#4a1f1a}
 html[data-skin=marble] .star{opacity:.12}
+#photoBg{display:none;position:fixed;inset:0;overflow:hidden;background:#0b1220}
+html[data-skin=photo]{color-scheme:dark;--bg:#0e1a2e;--bg2:#070f1d;--hi:#1a2c4a;--ink:#fffaf0;--mute:#e6eaf0;--tile:#ffd98a;--onTile:#1a1408;--gold:#f3d9a2;--lineRGB:255,250,240;--row:rgba(8,14,26,.5);--panel:#0f1a2c;--field:#16233a}
+html[data-skin=photo] body{background:#0b1220}
+html[data-skin=photo] #photoBg{display:block}
+html[data-skin=photo] .star{display:none}
+html[data-skin=photo] .frame .wrap{text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 16px rgba(0,0,0,.4)}
+html[data-skin=photo] .row{background:rgba(8,14,26,.52)}
+html[data-skin=photo] .row.head{background:none}
+.pb{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 3s ease}
+.pb.on{opacity:1}
+#moonCv{position:absolute;inset:0;width:100%;height:100%}
+.pshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,.15) 24%,rgba(0,0,0,.18) 58%,rgba(0,0,0,.6) 100%),radial-gradient(60% 75% at 25% 52%,rgba(0,0,0,.38),transparent 72%),radial-gradient(55% 80% at 78% 55%,rgba(0,0,0,.3),transparent 75%)}
+.skyw{display:none;flex-direction:column;align-items:center;gap:2px;color:var(--ink);font-size:clamp(12px,1.5vmin,15px)}
+html[data-skin=photo] .skyw{display:flex}
+.skyw svg{width:clamp(150px,22vmin,220px);height:auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.skyw canvas{width:clamp(44px,6.5vmin,60px);height:clamp(44px,6.5vmin,60px)}
+.skyw span{color:var(--mute);white-space:nowrap}
+.pcred{display:none;position:absolute;right:clamp(14px,2.4vmin,30px);bottom:2px;font-size:10px;color:rgba(255,255,255,.45);pointer-events:none;z-index:1}
+html[data-skin=photo] .pcred{display:block}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 90% at 30% 40%,var(--hi) 0,var(--bg) 45%,var(--bg2) 100%);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden;transition:filter 1.5s}
@@ -161,7 +180,8 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
 </style>
 </head>
 <body>
-<div class="frame on" id="frame">
+<div id="photoBg" aria-hidden="true"><div class="pb" id="pbA"></div><div class="pb" id="pbB"></div><div class="pshade"></div><canvas id="moonCv"></canvas></div>
+<div class="frame on" id="frame"><div class="pcred" id="pcred"></div>
  <svg class="corner tl" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 4h30M4 4v30M10 10l12 0 0 12-12 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4l6 6-6 6-6-6z" fill="currentColor"/></svg>
  <svg class="corner tr" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 4h30M4 4v30M10 10l12 0 0 12-12 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4l6 6-6 6-6-6z" fill="currentColor"/></svg>
  <svg class="corner bl" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 4h30M4 4v30M10 10l12 0 0 12-12 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4l6 6-6 6-6-6z" fill="currentColor"/></svg>
@@ -169,6 +189,7 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
  <div class="wrap">
   <header>
    <div class="msel"><select id="masjidSel" aria-label="Masjid"></select></div>
+   <div class="skyw" id="skyw" aria-hidden="true"></div>
    <div class="dates"><b id="greg">&nbsp;</b><span id="hijri">&nbsp;</span></div>
   </header>
   <main>
@@ -263,8 +284,8 @@ input[type=file]{font-size:15px;color:var(--mute);max-width:100%}
  </div>
  <div>
   <h3>Display</h3>
-  <div class="sched"><label for="skinSel">Colors</label><select id="skinSel">
-   <option value="auto">Automatic by prayer times</option><option value="green">Masjid Green</option><option value="night">Night Blue</option><option value="marble">Marble &amp; Gold</option><option value="terra">Andalusian Terracotta</option></select></div>
+  <div class="sched"><label for="skinSel">Background</label><select id="skinSel">
+   <option value="photo">Nature photos · live sun &amp; moon</option><option value="auto">Colors, automatic by prayer times</option><option value="green">Masjid Green</option><option value="night">Night Blue</option><option value="marble">Marble &amp; Gold</option><option value="terra">Andalusian Terracotta</option></select></div>
   <div class="sched"><label for="hadjSel">Islamic date</label><select id="hadjSel"><option value="auto">Automatic</option><option value="-1">Move back 1 day</option><option value="0">No change</option><option value="1">Move forward 1 day</option></select></div>
   <p id="skinNote" style="margin:8px 0 10px">Automatic: Marble &amp; Gold after morning athkar, Masjid Green after Dhuhr athan, Andalusian Terracotta after Asr athan, Night Blue after evening athkar.</p>
   <div class="btns"><button class="btn" id="frameBtn" type="button">Frame on</button><button class="btn" id="hadBtn" type="button">Hadith on</button><button class="btn" id="fsBtn" type="button">Full screen</button></div>
@@ -387,7 +408,7 @@ function renderBoard(d,cur,nxt){
  $('src').textContent=fromMasjid==='prev'?m.name+" · today's times not posted yet, showing the last posted schedule":fromMasjid?m.name+' schedule':'Calculated times (ISNA, Hanafi Asr) — iqamah not available';
 }
 
-const SKIN_NAMES={green:'Masjid Green',night:'Night Blue',marble:'Marble & Gold',terra:'Andalusian Terracotta'};
+const SKIN_NAMES={photo:'Nature photos',green:'Masjid Green',night:'Night Blue',marble:'Marble & Gold',terra:'Andalusian Terracotta'};
 let lastSkin='';
 function autoSkin(t,td){
  const hm=(v,def)=>at(t,v)||at(t,def);
@@ -399,11 +420,129 @@ function autoSkin(t,td){
  if(t>=dh)return 'green';
  return 'marble';
 }
+// ---------- nature photos + live sun & moon ----------
+const LAT=41.63,LNG=-87.85; // Orland Park, IL
+const PHOTOS={
+ fajr:[{f:"Landscape_in_Peyriac-de-Mer,_february_2018_(05).jpg",a:7295/4542,h:.30,c:"Lagoon boardwalk at dawn, Peyriac-de-Mer, France · Christian Ferrer · CC BY 4.0"},
+       {f:"Lake_Clearwater,_Canterbury,_New_Zealand_02.jpg",a:5441/3061,h:.30,c:"Lake Clearwater at dawn, New Zealand · Michal Klajban · CC BY-SA 4.0"}],
+ sunrise:[{f:"Cuernos_del_Paine_in_Torres_del_Paine_National_Park.jpg",a:5184/3888,h:.45,c:"Sunrise on Cuernos del Paine, Chile · Pedro Szekely · CC BY-SA 2.0"},
+       {f:"Dülmen,_Hausdülmen,_Sonnenaufgang_--_2015_--_4952.jpg",a:5354/3569,h:.78,c:"Winter sunrise, Dülmen, Germany · Dietmar Rabich · CC BY-SA 4.0"}],
+ morning:[{f:"Meadow_in_the_Smoky_Mountains_(41665h).jpg",a:3883/2659,h:.55,c:"Morning meadow, Great Smoky Mountains · Rhododendrites · CC BY-SA 4.0"},
+       {f:"Kilchurn_Castle_at_sunrise.jpg",a:5472/3648,h:.52,c:"Loch Awe in morning light, Scotland · MHoser · CC BY-SA 4.0"}],
+ midday:[{f:"Julian_Alps_with_Prisojnik_and_Razor.jpg",a:2527/1336,h:.55,c:"Lake Jasna and the Julian Alps, Slovenia · Michael Gäbler · CC BY 3.0"},
+       {f:"Lac_des_Mines_d'Or_02.jpg",a:4896/2274,h:.45,c:"Lac des Mines d'Or, France · Krzysztof Golik · CC BY-SA 4.0"}],
+ afternoon:[{f:"Neckargerach_-_Mittelberg_-_Westhang_an_Oktoberabend.jpg",a:9127/6336,h:.23,c:"Autumn fields in late light, Neckargerach, Germany · Roman Eisele · CC BY-SA 4.0"},
+       {f:"Evening_on_Kathleen_Lake.jpg",a:4928/3264,h:.46,c:"Evening on Kathleen Lake, Yukon · Jakub Fryš · CC BY-SA 4.0"}],
+ sunset:[{f:"Lake_Sylvester_during_the_sunrise,_Kahurangi,_New_Zealand.jpg",a:7213/3342,h:.36,c:"Pink sky over Lake Sylvester, New Zealand · Michal Klajban · CC BY-SA 4.0"},
+       {f:"View_of_First_Vermillion_Lake_and_Mount_Bourgeau_20240821_1.jpg",a:6805/4537,h:.5,c:"Vermilion Lakes at dusk, Banff · DXR · CC BY-SA 4.0",noMoon:1}],
+ night:[{f:"Milky_Way_over_the_valley_of_Marukha_River,_Arkhyz,_Russiа.jpg",a:5384/3612,h:.70,c:"Milky Way over the Marukha valley, Arkhyz · Alexander Kurilov · CC BY 4.0"},
+       {f:"Llyn_Ogwen_Milky_Way.jpg",a:10533/5778,h:.50,c:"Milky Way over Llyn Ogwen, Wales · John Badham · CC BY-SA 4.0"}]
+};
+const MOON_CREDIT="Moon: Gregory H. Revera · CC BY-SA 3.0";
+const SLOT_NAMES={fajr:'Fajr',sunrise:'Sunrise',morning:'Morning',midday:'After Dhuhr',afternoon:'After Asr',sunset:'Maghrib',night:'Night'};
+const photoUrl=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=1920';
+
+// astronomy (low-precision, plenty for a picture: about 1 degree)
+const RAD=Math.PI/180,OBL=23.4397*RAD;
+const jd2000=t=>t/864e5-10957.5;
+function eqFromEcl(l,b){return {ra:Math.atan2(Math.sin(l)*Math.cos(OBL)-Math.tan(b)*Math.sin(OBL),Math.cos(l)),dec:Math.asin(Math.sin(b)*Math.cos(OBL)+Math.cos(b)*Math.sin(OBL)*Math.sin(l))}}
+function horiz(d,ra,dec){const H=(280.16+360.9856235*d)*RAD+LNG*RAD-ra,ph=LAT*RAD;
+ const alt=Math.asin(Math.sin(ph)*Math.sin(dec)+Math.cos(ph)*Math.cos(dec)*Math.cos(H));
+ const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(ph)-Math.tan(dec)*Math.cos(ph))/RAD+180;return {alt:alt/RAD,az:(az+360)%360}}
+function sunLon(d){const M=(357.5291+0.98560028*d)*RAD;return M+(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M))*RAD+102.9372*RAD+Math.PI}
+function sunPos(t){const d=jd2000(t),e=eqFromEcl(sunLon(d),0);return horiz(d,e.ra,e.dec)}
+function moonLonLat(d){const L=(218.316+13.176396*d)*RAD,M=(134.963+13.064993*d)*RAD,F=(93.272+13.22935*d)*RAD;return {l:L+6.289*RAD*Math.sin(M),b:5.128*RAD*Math.sin(F)}}
+function moonPos(t){const d=jd2000(t),m=moonLonLat(d),e=eqFromEcl(m.l,m.b);return horiz(d,e.ra,e.dec)}
+function moonPhase(t){const d=jd2000(t);let el=((moonLonLat(d).l-sunLon(d))/RAD)%360;if(el<0)el+=360;
+ const frac=(1-Math.cos(el*RAD))/2;const n=el<6||el>354?'New moon':el<25?'New crescent (hilal)':el<84?'Waxing crescent':el<96?'First quarter':el<174?'Waxing gibbous':el<186?'Full moon':el<264?'Waning gibbous':el<276?'Last quarter':'Waning crescent';
+ return {el,frac,waxing:el<180,name:n}}
+function nextCross(fn,t,up){let p=fn(t).alt;for(let i=1;i<=24*6;i++){const u=new Date(+t+i*6e5),a=fn(u).alt;if(up?(p<0&&a>=0):(p>=0&&a<0)){return new Date(+t+(i-1)*6e5+6e5*Math.abs(p)/(Math.abs(p)+Math.abs(a)))}p=a}return null}
+
+let moonImg=null;function getMoon(){if(!moonImg){moonImg=new Image();moonImg.onload=()=>{lastMoonDraw=0};moonImg.src=photoUrl('FullMoon2010.jpg').replace('1920','500')}return moonImg}
+// draw the real moon photo with tonight's phase; lit side turned toward the sun
+function drawMoon(ctx,cx,cy,r,ph,ang,glow){
+ ctx.save();ctx.translate(cx,cy);
+ if(glow){const g=ctx.createRadialGradient(0,0,r*.9,0,0,r*4.2);g.addColorStop(0,'rgba(255,250,232,'+(.10+.28*ph.frac)+')');g.addColorStop(1,'rgba(255,250,232,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*4.2,0,7);ctx.fill()}
+ ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.clip();
+ const im=getMoon();
+ if(im.complete&&im.naturalWidth){const s=r/(.433*im.naturalHeight);ctx.drawImage(im,-im.naturalWidth*.499*s,-im.naturalHeight*.501*s,im.naturalWidth*s,im.naturalHeight*s);ctx.globalCompositeOperation='screen';ctx.fillStyle='rgba(255,248,230,.28)';ctx.fillRect(-r,-r,2*r,2*r);ctx.globalCompositeOperation='source-over'}
+ else{ctx.fillStyle='#d9d6cc';ctx.fillRect(-r,-r,2*r,2*r)}
+ ctx.rotate(ang);
+ const k=ph.frac,rx=r*Math.abs(1-2*k);ctx.fillStyle='rgba(6,9,18,.84)';ctx.beginPath();
+ ctx.arc(0,0,r*1.02,-Math.PI/2,Math.PI/2,true);
+ if(k<.5)ctx.ellipse(0,0,rx,r*1.02,0,Math.PI/2,-Math.PI/2,true);else ctx.ellipse(0,0,rx,r*1.02,0,Math.PI/2,Math.PI*1.5,false);
+ ctx.fill();ctx.restore();
+}
+function moonAngle(t,mp,sp){// direction from moon to sun, projected onto the sky (facing south)
+ const x=a=>(a.az-180),y=a=>a.alt;return Math.atan2(-(y(sp)-y(mp)),x(sp)-x(mp))}
+
+let photoSlot='',photoCur=null,photoLayer=0,lastMoonDraw=0,lastWidget=0;
+function slotFor(t,td){
+ if(!td)return sunPos(t).alt>0?'midday':'night';
+ const m=60e3,F=td.fajr.a,S=td.sunrise.a,D=td.dhuhr.a,A=td.asr.a,M=td.maghrib.a;
+ if(t<F||t>=+M+40*m)return 'night';
+ if(t<+S-15*m)return 'fajr';
+ if(t<+S+60*m)return 'sunrise';
+ if(t<D)return 'morning';
+ if(t<A)return 'midday';
+ if(t<+M-45*m)return 'afternoon';
+ return 'sunset';
+}
+function photoUpdate(t,td){
+ const slot=slotFor(t,td),list=PHOTOS[slot],p=list[Math.floor((+t-t.getTimezoneOffset()*6e4)/864e5)%list.length];
+ if(p!==photoCur&&photoSlot!==slot+'…'){
+  photoSlot=slot+'…';const im=new Image();
+  im.onload=()=>{photoLayer^=1;const on=$(photoLayer?'pbB':'pbA'),off=$(photoLayer?'pbA':'pbB');on.style.backgroundImage='url("'+im.src+'")';on.classList.add('on');off.classList.remove('on');photoCur=p;photoSlot=slot;lastMoonDraw=0;$('pcred').textContent=p.c};
+  im.onerror=()=>{photoSlot=slot;photoCur=p};
+  im.src=photoUrl(p.f);
+ }
+ if(Date.now()-lastMoonDraw>60e3)drawSkyMoon(t);
+ if(Date.now()-lastWidget>30e3)skyWidget(t,td);
+}
+function drawSkyMoon(t){
+ lastMoonDraw=Date.now();const cv=$('moonCv'),W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ const p=photoCur,sp=sunPos(t),mp=moonPos(t);
+ if(!p||p.noMoon||sp.alt>-4||mp.alt<=0)return;
+ // east on the left, west on the right (facing south, toward the qibla side of the sky); higher moon = nearer the top.
+ // Kept in the band above the prayer board so it never sits behind the times.
+ const r=Math.min(W,H)*.04,y=H*(.135-.075*Math.min(mp.alt,60)/60);
+ let x=W*Math.min(.93,Math.max(.07,.5+(mp.az-180)/220));
+ const boxes=['masjidSel','skyw','greg','hijri'].map(id=>$(id)&&$(id).getBoundingClientRect()).filter(b=>b&&b.width);
+ const hit=x=>boxes.some(b=>x+r+14>b.left&&x-r-14<b.right&&y+r+10>b.top&&y-r-10<b.bottom);
+ if(hit(x)){for(let d=8;d<W;d+=8){if(x+d<W-r-24&&!hit(x+d)){x+=d;break}if(x-d>r+24&&!hit(x-d)){x-=d;break}}}
+ drawMoon(ctx,x,y,r,moonPhase(t),moonAngle(t,mp,sp),true);
+}
+function skyWidget(t,td){
+ lastWidget=Date.now();const w=$('skyw');if(!w)return;
+ const sp=sunPos(t),day=sp.alt>-0.8;let svg='',txt='';
+ if(day&&td){
+  const S=td.sunrise.a,E=td.maghrib.a,span=E-S,pts=[];let mx=1;
+  for(let i=0;i<=40;i++){const u=new Date(+S+span*i/40),a=Math.max(0,sunPos(u).alt);pts.push([i/40,a]);mx=Math.max(mx,a)}
+  const X=f=>8+f*184,Y=a=>46-a/mx*36;
+  const path=pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' ');
+  const f=Math.min(1,Math.max(0,(t-S)/span)),cx=X(f),cy=Y(Math.max(0,sp.alt));
+  const tick=d=>{const g=(d-S)/span;if(g<=0||g>=1)return '';const a=Math.max(0,sunPos(d).alt);return '<circle cx="'+X(g).toFixed(1)+'" cy="'+Y(a).toFixed(1)+'" r="2.2" fill="currentColor" opacity=".7"/>'};
+  svg='<svg viewBox="0 0 200 54" aria-hidden="true"><line x1="4" y1="46.5" x2="196" y2="46.5" stroke="currentColor" stroke-opacity=".35"/><path d="'+path+'" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="3 3"/>'+tick(td.dhuhr.a)+tick(td.asr.a)+'<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="9" fill="#ffd27a" opacity=".25"/><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="5" fill="#ffe3a3"/></svg>';
+  txt='Sun '+Math.round(Math.max(0,sp.alt))+'° high · sets '+fmt(E);
+ } else {
+  const ph=moonPhase(t),mp=moonPos(t);
+  svg='<canvas width="108" height="108" id="skywMoon"></canvas>';
+  const up=mp.alt>0,nx=up?nextCross(moonPos,t,false):nextCross(moonPos,t,true);
+  txt=ph.name+' · '+Math.round(ph.frac*100)+'% lit'+(nx?' · '+(up?'sets ':'rises ')+fmt(nx):'');
+ }
+ w.innerHTML=svg+'<span>'+txt+'</span>';
+ const mc=$('skywMoon');if(mc){const ph=moonPhase(t);drawMoon(mc.getContext('2d'),54,54,44,ph,ph.waxing?0:Math.PI,false)}
+}
+addEventListener('resize',()=>{lastMoonDraw=0});
+
 function applySkin(t,td){
- const pick=store.get('skin')||'auto';
+ const pick=store.get('skin')||'photo';
  let k=pick==='auto'&&td?autoSkin(t,td):pick;if(!SKIN_NAMES[k])k='green';
- if(k!==lastSkin){lastSkin=k;if(k==='green')delete document.documentElement.dataset.skin;else document.documentElement.dataset.skin=k}
- if(!$('panel').hidden)$('skinNote').textContent=(pick==='auto'?'Now showing '+SKIN_NAMES[k]+'. ':'')+'Automatic: Marble & Gold after morning athkar, Masjid Green after Dhuhr athan, Andalusian Terracotta after Asr athan, Night Blue after evening athkar.';
+ if(k!==lastSkin){lastSkin=k;lastWidget=0;lastMoonDraw=0;if(k==='green')delete document.documentElement.dataset.skin;else document.documentElement.dataset.skin=k}
+ if(k==='photo')photoUpdate(t,td);
+ if(!$('panel').hidden)$('skinNote').textContent=k==='photo'?'Real nature photos that change with the prayer times ('+SLOT_NAMES[slotFor(t,td)]+' now). At night, the moon appears in the sky across the top of the screen, from east on the left to west on the right, as it is over Orland Park, with tonight\'s real phase. The top of the screen shows the sun\'s path today, or the moon after sunset. Photo: '+(photoCur?photoCur.c:'loading')+'. '+MOON_CREDIT+'. Photos from Wikimedia Commons.':(pick==='auto'?'Now showing '+SKIN_NAMES[k]+'. ':'')+'Automatic: Marble & Gold after morning athkar, Masjid Green after Dhuhr athan, Andalusian Terracotta after Asr athan, Night Blue after evening athkar.';
 }
 const HADITH=[["إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", "Actions are only by intentions, and every person will have only what they intended.", "Sahih al-Bukhari 1 · Sahih Muslim 1907"], ["لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ", "The strong person is not the one who overpowers others; the strong one controls himself when angry.", "Sahih al-Bukhari 6114 · Sahih Muslim 2609"], ["لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "None of you truly believes until he loves for his brother what he loves for himself.", "Sahih al-Bukhari 13 · Sahih Muslim 45"], ["مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ", "Whoever believes in Allah and the Last Day, let him speak good or remain silent.", "Sahih al-Bukhari 6018 · Sahih Muslim 47"], ["الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ", "The Muslim is the one from whose tongue and hand the Muslims are safe.", "Sahih al-Bukhari 10 · Sahih Muslim 40"], ["خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", "The best of you are those who learn the Quran and teach it.", "Sahih al-Bukhari 5027"], ["كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", "Two phrases are light on the tongue, heavy on the scale, and beloved to the Most Merciful: SubhanAllahi wa bihamdihi, SubhanAllahil-Azim.", "Sahih al-Bukhari 6682 · Sahih Muslim 2694"], ["أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ", "The deeds most beloved to Allah are the most consistent, even if small.", "Sahih al-Bukhari 6464 · Sahih Muslim 783"], ["كُلُّ مَعْرُوفٍ صَدَقَةٌ", "Every act of kindness is charity.", "Sahih al-Bukhari 6021 · Sahih Muslim 1005"], ["إِنَّ اللَّهَ لاَ يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ، وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ", "Allah does not look at your appearance or your wealth, but He looks at your hearts and your deeds.", "Sahih Muslim 2564"], ["يَسِّرُوا وَلاَ تُعَسِّرُوا، وَبَشِّرُوا وَلاَ تُنَفِّرُوا", "Make things easy and do not make them difficult; give good news and do not drive people away.", "Sahih al-Bukhari 69 · Sahih Muslim 1734"], ["الطُّهُورُ شَطْرُ الإِيمَانِ", "Purity is half of faith.", "Sahih Muslim 223"], ["الدِّينُ النَّصِيحَةُ", "The religion is sincerity.", "Sahih Muslim 55"], ["وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ", "Allah helps His servant as long as the servant helps his brother.", "Sahih Muslim 2699"], ["مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ", "Whoever takes a path seeking knowledge, Allah makes easy for him a path to Paradise.", "Sahih Muslim 2699"], ["مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ", "Charity never decreases wealth.", "Sahih Muslim 2588"], ["لَيْسَ الْغِنَى عَنْ كَثْرَةِ الْعَرَضِ، وَلَكِنَّ الْغِنَى غِنَى النَّفْسِ", "Richness is not having many belongings; true richness is contentment of the soul.", "Sahih al-Bukhari 6446 · Sahih Muslim 1051"], ["لاَ تَغْضَبْ", "Do not become angry.", "Sahih al-Bukhari 6116"], ["مَنْ لاَ يَرْحَمُ لاَ يُرْحَمُ", "Whoever does not show mercy will not be shown mercy.", "Sahih al-Bukhari 5997 · Sahih Muslim 2318"], ["مَثَلُ الْمُؤْمِنِينَ فِي تَوَادِّهِمْ وَتَرَاحُمِهِمْ وَتَعَاطُفِهِمْ مَثَلُ الْجَسَدِ، إِذَا اشْتَكَى مِنْهُ عُضْوٌ تَدَاعَى لَهُ سَائِرُ الْجَسَدِ بِالسَّهَرِ وَالْحُمَّى", "The believers in their love, mercy and compassion are like one body: when one part hurts, the whole body responds with sleeplessness and fever.", "Sahih Muslim 2586"], ["مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", "Whoever fasts Ramadan with faith and hoping for reward, his past sins are forgiven.", "Sahih al-Bukhari 38 · Sahih Muslim 760"], ["كُنْ فِي الدُّنْيَا كَأَنَّكَ غَرِيبٌ أَوْ عَابِرُ سَبِيلٍ", "Be in this world as if you were a stranger or a traveler passing through.", "Sahih al-Bukhari 6416"], ["الْيَدُ الْعُلْيَا خَيْرٌ مِنَ الْيَدِ السُّفْلَى", "The upper hand (the giver) is better than the lower hand (the receiver).", "Sahih al-Bukhari 1429 · Sahih Muslim 1033"], ["إِنَّ اللَّهَ جَمِيلٌ يُحِبُّ الْجَمَالَ", "Allah is beautiful and loves beauty.", "Sahih Muslim 91"], ["عَجَبًا لأَمْرِ الْمُؤْمِنِ، إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ", "How wonderful is the affair of the believer; all of his affairs are good for him.", "Sahih Muslim 2999"], ["إِنَّ الرِّفْقَ لاَ يَكُونُ فِي شَيْءٍ إِلاَّ زَانَهُ، وَلاَ يُنْزَعُ مِنْ شَيْءٍ إِلاَّ شَانَهُ", "Gentleness is not found in anything except that it beautifies it, and it is not removed from anything except that it spoils it.", "Sahih Muslim 2594"], ["مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ", "Whoever guides someone to good will have a reward like the one who does it.", "Sahih Muslim 1893"], ["إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ", "Truthfulness leads to righteousness, and righteousness leads to Paradise.", "Sahih al-Bukhari 6094 · Sahih Muslim 2607"], ["تُطْعِمُ الطَّعَامَ، وَتَقْرَأُ السَّلاَمَ عَلَى مَنْ عَرَفْتَ وَمَنْ لَمْ تَعْرِفْ", "(The best Islam is that) you feed others and greet with salam those you know and those you do not know.", "Sahih al-Bukhari 12 · Sahih Muslim 39"], ["إِنَّ رَحْمَتِي سَبَقَتْ غَضَبِي", "(Allah says:) My mercy has prevailed over My anger.", "Sahih al-Bukhari 7553 · Sahih Muslim 2751"], ["لاَ تَحْقِرَنَّ مِنَ الْمَعْرُوفِ شَيْئًا، وَلَوْ أَنْ تَلْقَى أَخَاكَ بِوَجْهٍ طَلْقٍ", "Do not belittle any good deed, even meeting your brother with a cheerful face.", "Sahih Muslim 2626"]];
 let hadOn=store.get('hadith')!=='0',hadDay='';
@@ -692,7 +831,8 @@ $('hadBtn').addEventListener('click',()=>{hadOn=!hadOn;store.set('hadith',hadOn?
 $('frameBtn').addEventListener('click',()=>{frameOn=!frameOn;store.set('frame',frameOn?'1':'0');sync()});
 function fullscreen(){const el=document.documentElement;try{const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 $('fsBtn').addEventListener('click',fullscreen);
-$('skinSel').value=store.get('skin')||'auto';
+if(!store.get('photo1')){store.set('photo1','1');if((store.get('skin')||'auto')==='auto')store.set('skin','photo')}
+$('skinSel').value=store.get('skin')||'photo';
 $('hadjSel').value=hAdj();$('hadjSel').addEventListener('change',()=>{store.set('hadj',$('hadjSel').value);tick(true)});
 $('skinSel').addEventListener('change',()=>{store.set('skin',$('skinSel').value);lastSkin='';tick(true)});
 $('gear').addEventListener('click',()=>{$('qpop').hidden=true;$('quranBtn').setAttribute('aria-expanded','false');$('panel').hidden=false;renderStatus()});
@@ -736,7 +876,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261218002635';
+const BUILD='20261218010018';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
