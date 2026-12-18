@@ -561,7 +561,18 @@ async function wxFetch(){
   if(!r.ok)throw 0;const j=await r.json(),c=j.current;
   wxLast={temp:c.temperature_2m,feel:c.apparent_temperature,code:c.weather_code,day:c.is_day===1,at:Date.now()};
   try{localStorage.setItem('wxLast',JSON.stringify(wxLast))}catch(e){}
- }catch(e){}
+ }catch(e){
+  // backup: National Weather Service observation at Lewis University Airport (KLOT), next to Orland Park
+  try{
+   const r=await fetch('https://api.weather.gov/stations/KLOT/observations/latest',{cache:'no-store'});
+   if(!r.ok)throw 0;const o=(await r.json()).properties,C=v=>v&&v.value!=null?v.value*9/5+32:null;
+   const temp=C(o.temperature);if(temp==null)throw 0;
+   const feel=C(o.windChill)??C(o.heatIndex)??temp,d=(o.textDescription||'').toLowerCase();
+   const code=/thunder/.test(d)?95:/snow/.test(d)?73:/freezing/.test(d)?66:/rain|shower/.test(d)?63:/drizzle/.test(d)?53:/fog|mist|haze/.test(d)?45:/overcast|cloudy/.test(d)?(/partly/.test(d)?2:/mostly/.test(d)?3:3):/clear|sunny|fair/.test(d)?0:2;
+   wxLast={temp,feel,code,day:sunPos(new Date()).alt>0,at:Date.now()};
+   try{localStorage.setItem('wxLast',JSON.stringify(wxLast))}catch(e){}
+  }catch(e2){}
+ }
  wxShow();
 }
 wxShow();wxFetch();setInterval(wxFetch,15*60e3);setInterval(wxShow,60e3);
@@ -906,7 +917,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261218123459';
+const BUILD='20261218123908';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
