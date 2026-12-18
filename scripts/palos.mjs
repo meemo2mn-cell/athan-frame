@@ -52,14 +52,20 @@ async function grid(page, dateText) {
 }
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-let days = {}, err = '';
+let days = {}, err = '', diag = [], lastText = '', lastTitle = '';
 try {
-  const page = await browser.newPage({ timezoneId: TZ });
+  const page = await browser.newPage({ timezoneId: TZ, locale: 'en-US', viewport: { width: 1366, height: 900 },
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
+  page.on('response', r => { if (r.url().startsWith(URL.split('/services')[0])) diag.push(r.status() + ' ' + r.url().slice(0, 120)); });
   for (let a = 1; a <= 3 && !days[today]; a++) {
     try {
       await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
       days = await grid(page, mmdd);
-    } catch (e) { err = String(e.message || e).split('\n')[0]; await page.waitForTimeout(20000); }
+    } catch (e) {
+      err = String(e.message || e).split('\n')[0];
+      try { lastTitle = await page.title(); lastText = (await page.evaluate(() => document.body.innerText)).slice(0, 1500); } catch (_) {}
+      await page.waitForTimeout(20000);
+    }
   }
   if (days[today] && +D >= 24) {
     const nm = new Date(Date.UTC(+Y, +M, 1)); // next month
@@ -79,6 +85,7 @@ const keep = Object.keys(days).filter(k => k >= today && sane(days[k])).sort();
 
 if (!days[today] || !keep.includes(today)) {
   console.log('FAILED to read today from Palos:', err || 'today missing or failed sanity check');
+  fs.writeFileSync('palos-debug.txt', [`Run: ${new Date().toISOString()}`, `Error: ${err}`, `Title: ${lastTitle}`, 'Responses:', ...diag.slice(0, 30), '--- page text ---', lastText].join('\n'));
   process.exit(1); // leave times.json alone; the display keeps its saved monthly schedule
 }
 const yest = new Date(Date.parse(today + 'T12:00Z') - 86400e3).toISOString().slice(0, 10);

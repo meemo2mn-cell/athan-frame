@@ -16,13 +16,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: node scripts/palos.mjs
+      - run: node scripts/palos.mjs || touch .palos_failed
       - name: Save
         run: |
           git config user.name "meemo2mn-cell"
           git config user.email "meemo2mn-cell@users.noreply.github.com"
           git add times.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Palos prayer times $(TZ=America/Chicago date +%F) (GitHub)"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
+          [ -f palos-debug.txt ] && git add palos-debug.txt
+          [ -f .palos_failed ] || git rm -q --ignore-unmatch palos-debug.txt
+          git diff --cached --quiet && { [ -f .palos_failed ] && exit 1; exit 0; }
+          if [ -f .palos_failed ]; then git commit -m "Palos read failed $(TZ=America/Chicago date +%F) (GitHub), see palos-debug.txt"; else git commit -m "Palos prayer times $(TZ=America/Chicago date +%F) (GitHub)"; fi
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && { [ -f .palos_failed ] && exit 1; exit 0; }; sleep 5; done
           exit 1
