@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-22T10:17:02Z",
+ "updatedAt": "2026-12-22T10:27:48Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
@@ -227,32 +227,9 @@
    "source": "https://palosic.org/services/prayer/prayer-times/",
    "ok": true,
    "note": "",
-   "checkedAt": "2026-12-21T19:25:47Z",
+   "checkedAt": "2026-12-22T10:27:48Z",
    "jumuah": [],
    "days": {
-    "2026-12-20": {
-     "fajr": [
-      "05:52",
-      "06:22"
-     ],
-     "sunrise": "07:14",
-     "dhuhr": [
-      "11:50",
-      "13:10"
-     ],
-     "asr": [
-      "14:43",
-      "14:50"
-     ],
-     "maghrib": [
-      "16:24",
-      "16:31"
-     ],
-     "isha": [
-      "17:47",
-      "19:00"
-     ]
-    },
     "2026-12-21": {
      "fajr": [
       "05:52",
@@ -507,7 +484,7 @@
      ]
     }
    },
-   "lastOk": "2026-12-21T19:25:47Z",
+   "lastOk": "2026-12-22T10:27:48Z",
    "confirmedThrough": "2026-12-31"
   },
   "mf": {
