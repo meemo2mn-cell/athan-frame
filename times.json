@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-24T10:16:43Z",
+ "updatedAt": "2026-12-24T19:15:46Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
@@ -227,7 +227,7 @@
    "source": "https://palosic.org/services/prayer/prayer-times/",
    "ok": false,
    "note": "Couldn't read the website this run (needs a browser, none available); GitHub workflow also failed. Saved times cover through Dec 31.",
-   "checkedAt": "2026-12-24T10:16:43Z",
+   "checkedAt": "2026-12-24T19:15:46Z",
    "jumuah": [],
    "days": {
     "2026-12-21": {
