@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-27T10:16:24Z",
+ "updatedAt": "2026-12-27T19:15:31Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
    "ok": false,
-   "note": "Couldn't read the website this run (no browser available and the page couldn't be fetched); showing previously saved times.",
-   "checkedAt": "2026-12-27T10:16:24Z",
+   "note": "Couldn't read the website on the retry run (no browser available and the page couldn't be fetched); showing previously saved times.",
+   "checkedAt": "2026-12-27T19:15:31Z",
    "jumuah": [
     "12:00",
     "13:30"
@@ -307,8 +307,8 @@
    "name": "Mosque Foundation",
    "source": "https://timing.athanplus.com/masjid/widgets/monthly?masjid_id=pQKM3ABE",
    "ok": false,
-   "note": "Couldn't read the Masjidal page this run (no browser available and the page couldn't be fetched); showing previously saved times.",
-   "checkedAt": "2026-12-27T10:16:24Z",
+   "note": "Couldn't read the website on the retry run (no browser available and the page couldn't be fetched); showing previously saved times.",
+   "checkedAt": "2026-12-27T19:15:31Z",
    "jumuah": [
     "12:00",
     "13:30"
