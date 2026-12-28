@@ -1,12 +1,12 @@
 {
- "updatedAt": "2026-12-28T10:30:33Z",
+ "updatedAt": "2026-12-28T19:15:51Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
    "ok": false,
-   "note": "Couldn't read the live prayer table (no browser available; the table is loaded by a script). The December PDF's athan times match the saved times; showing previously saved times.",
-   "checkedAt": "2026-12-28T10:17:13Z",
+   "note": "Couldn't read the live prayer table (no browser available on the retry run; the table is loaded by a script). Showing previously saved times.",
+   "checkedAt": "2026-12-28T19:15:51Z",
    "jumuah": [
     "12:00",
     "13:30"
