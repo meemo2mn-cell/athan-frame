@@ -4,9 +4,9 @@
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
-   "ok": false,
-   "note": "Couldn't read the live prayer table (no browser available on the retry run; the table is loaded by a script). Showing previously saved times.",
-   "checkedAt": "2026-12-28T19:15:51Z",
+   "ok": true,
+   "note": "",
+   "checkedAt": "2026-12-28T20:25:00Z",
    "jumuah": [
     "12:00",
     "13:30"
@@ -128,7 +128,7 @@
      ]
     }
    },
-   "lastOk": "2026-12-26T10:16:28Z"
+   "lastOk": "2026-12-28T20:25:00Z"
   },
   "pic": {
    "name": "Palos Islamic Center",

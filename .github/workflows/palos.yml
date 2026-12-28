@@ -1,4 +1,5 @@
 name: Palos prayer times
+# Reads Palos Islamic Center and Orland Park Prayer Center with a real browser (both sites need one).
 on:
   schedule:
     - cron: '41 9 * * *'   # about 3:41 AM Chicago (winter time)
@@ -10,21 +11,30 @@ concurrency: palos
 jobs:
   read:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: node scripts/palos.mjs || touch .palos_failed
+      - name: Palos Islamic Center
+        run: node scripts/palos.mjs || touch .palos_failed
+      - name: Orland Park Prayer Center
+        run: node scripts/oppc.mjs || touch .oppc_failed
       - name: Save
         run: |
           git config user.name "meemo2mn-cell"
           git config user.email "meemo2mn-cell@users.noreply.github.com"
           git add times.json
-          [ -f palos-debug.txt ] && git add palos-debug.txt
-          [ -f .palos_failed ] || git rm -q --ignore-unmatch palos-debug.txt
-          git diff --cached --quiet && { [ -f .palos_failed ] && exit 1; exit 0; }
-          if [ -f .palos_failed ]; then git commit -m "Palos read failed $(TZ=America/Chicago date +%F) (GitHub), see palos-debug.txt"; else git commit -m "Palos prayer times $(TZ=America/Chicago date +%F) (GitHub)"; fi
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && { [ -f .palos_failed ] && exit 1; exit 0; }; sleep 5; done
-          exit 1
+          for m in palos oppc; do
+            if [ -f .${m}_failed ]; then git add ${m}-debug.txt; else git rm -q --ignore-unmatch ${m}-debug.txt; fi
+          done
+          msg="Palos/Orland Park prayer times $(TZ=America/Chicago date +%F) (GitHub)"
+          [ -f .palos_failed ] && msg="$msg; Palos read failed, see palos-debug.txt"
+          [ -f .oppc_failed ] && msg="$msg; Orland Park read failed, see oppc-debug.txt"
+          if ! git diff --cached --quiet; then
+            git commit -q -m "$msg"
+            ok=0; for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && { ok=1; break; }; sleep 5; done
+            [ $ok = 1 ] || exit 1
+          fi
+          if [ -f .palos_failed ] || [ -f .oppc_failed ]; then exit 1; fi
