@@ -1,40 +1,17 @@
 {
- "updatedAt": "2026-12-29T10:21:15Z",
+ "updatedAt": "2026-12-29T10:38:44Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
    "ok": true,
    "note": "",
-   "checkedAt": "2026-12-28T20:25:00Z",
+   "checkedAt": "2026-12-29T10:38:44Z",
    "jumuah": [
     "12:00",
     "13:30"
    ],
    "days": {
-    "2026-12-27": {
-     "fajr": [
-      "05:54",
-      "06:24"
-     ],
-     "sunrise": "07:17",
-     "dhuhr": [
-      "11:53",
-      "13:10"
-     ],
-     "asr": [
-      "14:47",
-      "14:52"
-     ],
-     "maghrib": [
-      "16:28",
-      "16:29"
-     ],
-     "isha": [
-      "17:51",
-      "20:00"
-     ]
-    },
     "2026-12-28": {
      "fajr": [
       "05:54",
@@ -128,7 +105,7 @@
      ]
     }
    },
-   "lastOk": "2026-12-28T20:25:00Z"
+   "lastOk": "2026-12-29T10:38:44Z"
   },
   "pic": {
    "name": "Palos Islamic Center",
