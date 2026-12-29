@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-29T10:38:44Z",
+ "updatedAt": "2026-12-29T19:15:49Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
@@ -238,8 +238,8 @@
    "name": "Mosque Foundation",
    "source": "https://timing.athanplus.com/masjid/widgets/monthly?masjid_id=pQKM3ABE",
    "ok": false,
-   "note": "Couldn't load a fresh copy of the Mosque Foundation timetable this morning; showing saved times.",
-   "checkedAt": "2026-12-29T10:21:15Z",
+   "note": "Couldn't load a fresh copy of the Mosque Foundation timetable today; showing saved times.",
+   "checkedAt": "2026-12-29T19:15:49Z",
    "jumuah": [
     "12:00",
     "13:30"
