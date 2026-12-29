@@ -46,7 +46,7 @@ function sane(d) {
 }
 
 async function grid(page, dateText) {
-  await page.getByText(dateText, { exact: false }).first().waitFor({ timeout: 45000 });
+  await page.getByText(dateText, { exact: false }).first().waitFor({ timeout: 75000 });
   await page.waitForTimeout(1500);
   return parse(await page.evaluate(() => document.body.innerText));
 }
@@ -57,9 +57,9 @@ try {
   const page = await browser.newPage({ timezoneId: TZ, locale: 'en-US', viewport: { width: 1366, height: 900 },
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
   page.on('response', r => { if (r.url().startsWith(URL.split('/services')[0])) diag.push(r.status() + ' ' + r.url().slice(0, 120)); });
-  for (let a = 1; a <= 3 && !days[today]; a++) {
+  for (let a = 1; a <= 4 && !days[today]; a++) {
     try {
-      await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.goto(URL, { waitUntil: 'commit', timeout: 90000 }); // the site can be slow to finish loading; the date check below decides
       days = await grid(page, mmdd);
     } catch (e) {
       err = String(e.message || e).split('\n')[0];
