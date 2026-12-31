@@ -694,7 +694,7 @@ const ATHANS=[
  ['majed','Majed Al-Hamathani','Athan Majed Al-hamathani'],
  ['alafasy','Mishary Alafasy','Athan Mishary Alafasi'],
  ['qatami','Nasser Al-Qatami','Athan Nasser Alqatami'],
- ['zahrani','Mansour Al-Zahrani','Athan Mansoor Az-Zahrani'],
+ ['zahrani','Mansour Al-Zahrani (Fajr)','Athan Mansoor Az-Zahrani'],
  ['arkani','Ibrahim Al-Arkani','Athan Ibrahim Al-Arkani'],
  ['malki','Hamdan Al-Malki','Athan Hamdan Almalki'],
  ['daghriri','Hamad Al-Daghriri','Athan Hamad Deghreri'],
@@ -917,7 +917,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261231100134';
+const BUILD='20261231100312';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
