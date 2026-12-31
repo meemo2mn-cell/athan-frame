@@ -1,40 +1,17 @@
 {
- "updatedAt": "2026-12-31T10:16:03Z",
+ "updatedAt": "2026-12-31T10:30:49Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
    "ok": true,
    "note": "",
-   "checkedAt": "2026-12-30T23:41:56Z",
+   "checkedAt": "2026-12-31T10:30:49Z",
    "jumuah": [
     "12:00",
     "13:30"
    ],
    "days": {
-    "2026-12-29": {
-     "fajr": [
-      "05:54",
-      "06:24"
-     ],
-     "sunrise": "07:18",
-     "dhuhr": [
-      "11:53",
-      "13:10"
-     ],
-     "asr": [
-      "14:48",
-      "14:53"
-     ],
-     "maghrib": [
-      "16:29",
-      "16:30"
-     ],
-     "isha": [
-      "17:53",
-      "20:00"
-     ]
-    },
     "2026-12-30": {
      "fajr": [
       "05:55",
@@ -82,39 +59,16 @@
      ]
     }
    },
-   "lastOk": "2026-12-30T23:41:56Z"
+   "lastOk": "2026-12-31T10:30:49Z"
   },
   "pic": {
    "name": "Palos Islamic Center",
    "source": "https://palosic.org/services/prayer/prayer-times/",
    "ok": true,
    "note": "",
-   "checkedAt": "2026-12-30T23:41:51Z",
+   "checkedAt": "2026-12-31T10:30:44Z",
    "jumuah": [],
    "days": {
-    "2026-12-29": {
-     "fajr": [
-      "05:55",
-      "06:25"
-     ],
-     "sunrise": "07:18",
-     "dhuhr": [
-      "11:54",
-      "13:10"
-     ],
-     "asr": [
-      "14:49",
-      "14:56"
-     ],
-     "maghrib": [
-      "16:30",
-      "16:37"
-     ],
-     "isha": [
-      "17:52",
-      "19:00"
-     ]
-    },
     "2026-12-30": {
      "fajr": [
       "05:56",
@@ -162,7 +116,7 @@
      ]
     }
    },
-   "lastOk": "2026-12-30T23:41:51Z",
+   "lastOk": "2026-12-31T10:30:44Z",
    "confirmedThrough": "2026-12-31"
   },
   "mf": {
