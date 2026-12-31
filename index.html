@@ -690,6 +690,38 @@ const ATHANS=[
  ['madinah_bukhari','Madinah · Essam Bukhari (Fajr)','https://dl2.islamweb.net/Audio3/Adan/4005.mp3'],
  ['cairo_basit','Cairo · Abdul Basit Abdul Samad','https://dl2.islamweb.net/Audio3/Adan/1026.mp3'],
  ['cairo_husary','Cairo · Mahmoud Khalil Al-Husary','https://dl2.islamweb.net/Audio3/Adan/1030.mp3'],
+ ['iw_2','Makkah · Haram athan 2 (Fajr)','https://dl2.islamweb.net/Audio3/Adan/4002.mp3'],
+ ['iw_3','Makkah · Haram athan 3','https://dl2.islamweb.net/Audio3/Adan/4001.mp3'],
+ ['iw_4','Makkah · Haram athan 7','https://dl2.islamweb.net/Audio3/Adan/4004.mp3'],
+ ['iw_85149','Makkah · Haram athan 4','https://dl2.islamweb.net/Audio3/Adan/athan.mp3'],
+ ['iw_85158','Makkah · Haram athan 5','https://dl2.islamweb.net/Audio3/Adan/athan1.mp3'],
+ ['iw_85173','Makkah · Haram athan 6 (Fajr)','https://dl2.islamweb.net/Audio3/Adan/athan2.mp3'],
+ ['iw_122646','Makkah (Fajr)','https://dl2.islamweb.net/Audio3/Adan/1008.mp3'],
+ ['iw_122652','Madinah (Fajr)','https://dl2.islamweb.net/Audio3/Adan/1014.mp3'],
+ ['iw_206930','Mishary Alafasy · 1','https://dl2.islamweb.net/Audio3/Adan/168408.mp3'],
+ ['iw_206931','Mishary Alafasy · 2','https://dl2.islamweb.net/Audio3/Adan/168409.mp3'],
+ ['iw_197594','Abdul Basit Abdul Samad · 3','https://dl2.islamweb.net/Audio3/Adan/162695.mp3'],
+ ['iw_88639','Mohamed Siddiq Al-Minshawi','https://dl2.islamweb.net/Audio3/Adan/4032.mp3'],
+ ['iw_122665','Muhammad Refaat','https://dl2.islamweb.net/Audio3/Adan/1027.mp3'],
+ ['iw_122666','Mohammed Al-Banna','https://dl2.islamweb.net/Audio3/Adan/1029.mp3'],
+ ['iw_122663','Ahmed Naina','https://dl2.islamweb.net/Audio3/Adan/1025.mp3'],
+ ['iw_122662','Cairo · Shuaisha','https://dl2.islamweb.net/Audio3/Adan/1024.mp3'],
+ ['iw_122661','Cairo (Fajr)','https://dl2.islamweb.net/Audio3/Adan/1023.mp3'],
+ ['iw_7','Al-Aqsa · Naji Qazzaz 1','https://dl2.islamweb.net/Audio3/Adan/4007.mp3'],
+ ['iw_8','Al-Aqsa · Naji Qazzaz 2','https://dl2.islamweb.net/Audio3/Adan/4008.mp3'],
+ ['iw_11','Qatar · Ahmad Al-Imadi','https://dl2.islamweb.net/Audio3/Adan/4009.mp3'],
+ ['iw_202250','Hamdan Al-Malki · 2','https://dl2.islamweb.net/Audio3/Adan/164653.mp3'],
+ ['iw_253116','Muhammad Al-Damardash · King Fahd Mosque, Hail','https://dl2.islamweb.net/Audio3/Adan/253116.mp3'],
+ ['iw_317311','Nasser Al-Qatami · 2','https://dl2.islamweb.net/Audio3/Adan/317311.mp3'],
+ ['iw_317546','Ahmad Al-Batal','https://dl2.islamweb.net/Audio3/Adan/317546.mp3'],
+ ['iw_285101','Morocco · Kamal Al-Maroosh','https://dl2.islamweb.net/Audio3/Adan/285101.mp3'],
+ ['iw_122644','Turkey · 1','https://dl2.islamweb.net/Audio3/Adan/1006.mp3'],
+ ['iw_122645','Turkey · 2','https://dl2.islamweb.net/Audio3/Adan/1007.mp3'],
+ ['iw_122639','Kuwait','https://dl2.islamweb.net/Audio3/Adan/1001.mp3'],
+ ['iw_122640','Kuwait (Fajr)','https://dl2.islamweb.net/Audio3/Adan/1002.mp3'],
+ ['iw_122649','Dubai','https://dl2.islamweb.net/Audio3/Adan/1011.mp3'],
+ ['iw_122676','Indonesia','https://dl2.islamweb.net/Audio3/Adan/1039.mp3'],
+ ['iw_122657','Algeria (Fajr)','https://dl2.islamweb.net/Audio3/Adan/1019.mp3'],
  ['makkah','Makkah (Masjid al-Haram) · lower quality','Athan Makkah'],
  ['majed','Majed Al-Hamathani','Athan Majed Al-hamathani'],
  ['alafasy','Mishary Alafasy','Athan Mishary Alafasi'],
@@ -917,7 +949,7 @@ let lock=null;async function wake(){try{if('wakeLock' in navigator&&!lock){lock=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 wake();document.addEventListener('pointerdown',wake);setInterval(wake,60e3);
 // check for a newer version every 5 minutes; reload when nothing is playing and no prayer is within 3 minutes
-const BUILD='20261231100312';
+const BUILD='20261231102720';
 async function checkUpdate(){
  try{const r=await fetch('version.txt?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(!v||v===BUILD)return;
