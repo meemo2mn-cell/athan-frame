@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30T23:41:56Z",
+ "updatedAt": "2026-12-31T10:16:03Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
@@ -168,83 +168,14 @@
   "mf": {
    "name": "Mosque Foundation",
    "source": "https://timing.athanplus.com/masjid/widgets/monthly?masjid_id=pQKM3ABE",
-   "ok": false,
-   "note": "Couldn't reach the Mosque Foundation timetable page this run; showing saved times.",
-   "checkedAt": "2026-12-30T19:20:55Z",
+   "ok": true,
+   "note": "",
+   "checkedAt": "2026-12-31T10:16:03Z",
    "jumuah": [
     "12:00",
     "13:30"
    ],
    "days": {
-    "2026-12-27": {
-     "fajr": [
-      "05:55",
-      "06:25"
-     ],
-     "sunrise": "07:17",
-     "dhuhr": [
-      "11:53",
-      "13:10"
-     ],
-     "asr": [
-      "14:47",
-      "15:00"
-     ],
-     "maghrib": [
-      "16:28",
-      "16:35"
-     ],
-     "isha": [
-      "17:51",
-      "20:00"
-     ]
-    },
-    "2026-12-28": {
-     "fajr": [
-      "05:55",
-      "06:25"
-     ],
-     "sunrise": "07:18",
-     "dhuhr": [
-      "11:54",
-      "13:10"
-     ],
-     "asr": [
-      "14:48",
-      "15:00"
-     ],
-     "maghrib": [
-      "16:29",
-      "16:36"
-     ],
-     "isha": [
-      "17:52",
-      "20:00"
-     ]
-    },
-    "2026-12-29": {
-     "fajr": [
-      "05:55",
-      "06:25"
-     ],
-     "sunrise": "07:18",
-     "dhuhr": [
-      "11:54",
-      "13:10"
-     ],
-     "asr": [
-      "14:49",
-      "15:00"
-     ],
-     "maghrib": [
-      "16:30",
-      "16:37"
-     ],
-     "isha": [
-      "17:52",
-      "20:00"
-     ]
-    },
     "2026-12-30": {
      "fajr": [
       "05:56",
@@ -292,42 +223,19 @@
      ]
     }
    },
-   "lastOk": "2026-12-28T10:17:13Z"
+   "lastOk": "2026-12-31T10:16:03Z"
   },
   "mecca": {
    "name": "The Mecca Center",
    "source": "https://meccacenter.org/",
    "ok": true,
    "note": "",
-   "checkedAt": "2026-12-30T10:16:33Z",
+   "checkedAt": "2026-12-31T10:16:03Z",
    "jumuah": [
     "12:00",
     "13:30"
    ],
    "days": {
-    "2026-12-29": {
-     "fajr": [
-      "05:38",
-      "06:08"
-     ],
-     "sunrise": "07:18",
-     "dhuhr": [
-      "11:54",
-      "13:15"
-     ],
-     "asr": [
-      "14:48",
-      "15:00"
-     ],
-     "maghrib": [
-      "16:30",
-      "16:35"
-     ],
-     "isha": [
-      "17:53",
-      "20:00"
-     ]
-    },
     "2026-12-30": {
      "fajr": [
       "05:39",
@@ -444,7 +352,7 @@
      ]
     }
    },
-   "lastOk": "2026-12-30T10:16:33Z"
+   "lastOk": "2026-12-31T10:16:03Z"
   }
  }
 }
