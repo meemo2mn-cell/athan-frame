@@ -1,12 +1,12 @@
 {
- "updatedAt": "2027-01-01T10:29:25Z",
+ "updatedAt": "2027-01-01T19:33:08Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
    "ok": true,
    "note": "",
-   "checkedAt": "2027-01-01T10:29:25Z",
+   "checkedAt": "2027-01-01T19:33:08Z",
    "jumuah": [
     "12:00",
     "13:30"
@@ -59,7 +59,7 @@
      ]
     }
    },
-   "lastOk": "2027-01-01T10:29:25Z"
+   "lastOk": "2027-01-01T19:33:08Z"
   },
   "pic": {
    "name": "Palos Islamic Center",
