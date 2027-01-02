@@ -1,40 +1,17 @@
 {
- "updatedAt": "2027-01-01T19:33:08Z",
+ "updatedAt": "2027-01-02T10:14:37Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
    "source": "https://orlandparkprayercenter.org/",
    "ok": true,
    "note": "",
-   "checkedAt": "2027-01-01T19:33:08Z",
+   "checkedAt": "2027-01-02T10:14:37Z",
    "jumuah": [
     "12:00",
     "13:30"
    ],
    "days": {
-    "2026-12-31": {
-     "fajr": [
-      "05:55",
-      "06:25"
-     ],
-     "sunrise": "07:18",
-     "dhuhr": [
-      "11:54",
-      "13:10"
-     ],
-     "asr": [
-      "14:50",
-      "14:55"
-     ],
-     "maghrib": [
-      "16:31",
-      "16:32"
-     ],
-     "isha": [
-      "17:54",
-      "20:00"
-     ]
-    },
     "2027-01-01": {
      "fajr": [
       "05:55",
@@ -57,22 +34,11 @@
       "17:55",
       "20:00"
      ]
-    }
-   },
-   "lastOk": "2027-01-01T19:33:08Z"
-  },
-  "pic": {
-   "name": "Palos Islamic Center",
-   "source": "https://palosic.org/services/prayer/prayer-times/",
-   "ok": true,
-   "note": "",
-   "checkedAt": "2027-01-01T10:29:21Z",
-   "jumuah": [],
-   "days": {
-    "2026-12-31": {
+    },
+    "2027-01-02": {
      "fajr": [
-      "05:56",
-      "06:26"
+      "05:55",
+      "06:25"
      ],
      "sunrise": "07:18",
      "dhuhr": [
@@ -80,18 +46,29 @@
       "13:10"
      ],
      "asr": [
-      "14:50",
+      "14:52",
       "14:57"
      ],
      "maghrib": [
-      "16:32",
-      "16:39"
+      "16:33",
+      "16:34"
      ],
      "isha": [
-      "17:54",
-      "19:00"
+      "17:56",
+      "20:00"
      ]
-    },
+    }
+   },
+   "lastOk": "2027-01-02T10:14:37Z"
+  },
+  "pic": {
+   "name": "Palos Islamic Center",
+   "source": "https://palosic.org/services/prayer/prayer-times/",
+   "ok": true,
+   "note": "",
+   "checkedAt": "2027-01-02T10:14:33Z",
+   "jumuah": [],
+   "days": {
     "2027-01-01": {
      "fajr": [
       "05:56",
@@ -806,7 +783,7 @@
      ]
     }
    },
-   "lastOk": "2027-01-01T10:29:21Z",
+   "lastOk": "2027-01-02T10:14:33Z",
    "confirmedThrough": "2027-01-31"
   },
   "mf": {

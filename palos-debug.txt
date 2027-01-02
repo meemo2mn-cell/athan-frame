@@ -1,5 +1,0 @@
-Run: 2027-01-01T19:33:05.130Z
-Error: page.goto: Timeout 90000ms exceeded.
-Title: Loading https://palosic.org/services/prayer/prayer-times/
-Responses:
---- page text ---
