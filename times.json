@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02T10:14:37Z",
+ "updatedAt": "2027-01-02T10:16:17Z",
  "masjids": {
   "oppc": {
    "name": "Orland Park Prayer Center",
@@ -789,9 +789,9 @@
   "mf": {
    "name": "Mosque Foundation",
    "source": "https://timing.athanplus.com/masjid/widgets/monthly?masjid_id=pQKM3ABE",
-   "ok": true,
-   "note": "",
-   "checkedAt": "2027-01-01T10:21:43Z",
+   "ok": false,
+   "note": "Couldn't read the Masjidal page this run (no browser available and the page fetch was refused); keeping saved times.",
+   "checkedAt": "2027-01-02T10:16:17Z",
    "jumuah": [
     "12:00",
     "13:30"
@@ -1012,35 +1012,12 @@
    "source": "https://meccacenter.org/",
    "ok": true,
    "note": "",
-   "checkedAt": "2027-01-01T10:21:43Z",
+   "checkedAt": "2027-01-02T10:16:17Z",
    "jumuah": [
     "12:00",
     "13:30"
    ],
    "days": {
-    "2026-12-31": {
-     "fajr": [
-      "05:39",
-      "06:09"
-     ],
-     "sunrise": "07:18",
-     "dhuhr": [
-      "11:55",
-      "13:15"
-     ],
-     "asr": [
-      "14:50",
-      "15:00"
-     ],
-     "maghrib": [
-      "16:31",
-      "16:36"
-     ],
-     "isha": [
-      "17:55",
-      "20:00"
-     ]
-    },
     "2027-01-01": {
      "fajr": [
       "05:39",
@@ -1178,9 +1155,32 @@
       "17:59",
       "20:00"
      ]
+    },
+    "2027-01-07": {
+     "fajr": [
+      "05:39",
+      "06:09"
+     ],
+     "sunrise": "07:19",
+     "dhuhr": [
+      "11:58",
+      "13:15"
+     ],
+     "asr": [
+      "14:56",
+      "15:00"
+     ],
+     "maghrib": [
+      "16:38",
+      "16:43"
+     ],
+     "isha": [
+      "18:00",
+      "20:00"
+     ]
     }
    },
-   "lastOk": "2027-01-01T10:21:43Z"
+   "lastOk": "2027-01-02T10:16:17Z"
   }
  }
 }
